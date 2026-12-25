@@ -50,7 +50,7 @@ h2{font-size:22px;margin-bottom:8px}
 .hint{font-size:13px;color:var(--mute);margin-top:8px}
 .warn{font-size:14px;color:var(--bad);font-weight:700;margin-top:8px}
 input[type=text],input[type=date],input[type=url],select,textarea{width:100%;min-width:0;min-height:48px;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px 12px}
-textarea{resize:vertical;line-height:1.55}
+textarea{resize:vertical;line-height:1.55;-webkit-user-select:text;user-select:text}
 input:disabled{background:var(--paper);color:var(--mute)}
 .row{display:flex;gap:8px;align-items:center}
 .row>input{flex:1}
@@ -325,6 +325,7 @@ nav button:focus-visible{outline-offset:-4px;box-shadow:none;border-radius:16px}
     <button type="button" class="btn wide" id="fold" aria-expanded="false" aria-controls="out">펼쳐 보기</button>
     <div class="bubble folded" id="out"></div>
     <div class="out-foot"><span id="outCount"></span><span>피클 채팅에 붙여 넣으세요</span></div>
+    <textarea id="outArea" class="fallback" rows="10" readonly hidden aria-label="의뢰문 전체"></textarea>
     <button type="button" class="big" id="copyReq"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>복사</button>
   </div>
 
@@ -719,11 +720,26 @@ function toast(msg){
   clearTimeout(toastTimer);
   toastTimer = setTimeout(function(){ t.classList.remove("on"); }, 2600);
 }
+function legacyCopy(text){
+  var ta = document.createElement("textarea");
+  ta.value = text; ta.setAttribute("readonly","");
+  ta.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;";
+  document.body.appendChild(ta);
+  var done = false;
+  try{ ta.focus(); ta.select(); ta.setSelectionRange(0, text.length); done = document.execCommand("copy"); }catch(e){}
+  document.body.removeChild(ta);
+  return done;
+}
 function copyText(text, onFail, okMsg){
   function ok(){ toast(okMsg || "복사했어요"); }
-  function fail(){ onFail(); toast("글을 길게 눌러 복사해 주세요"); }
-  try{ navigator.clipboard.writeText(text).then(ok, fail); }
-  catch(e){ fail(); }
+  function fail(){
+    if(legacyCopy(text)){ ok(); return; }
+    onFail(); toast("아래 글 칸을 길게 눌러 '전체 선택' 후 복사해 주세요");
+  }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fail);
+    else fail();
+  }catch(e){ fail(); }
 }
 function selectAll(area){
   try{ area.focus(); area.select(); area.setSelectionRange(0, area.value.length); }catch(e){}
@@ -1084,12 +1100,8 @@ $("make").addEventListener("click", function(){
 });
 $("copyReq").addEventListener("click", function(){
   copyText($("out").textContent, function(){
-    setFold(false);
-    try{
-      var range = document.createRange(), sel = window.getSelection();
-      range.selectNodeContents($("out"));
-      sel.removeAllRanges(); sel.addRange(range);
-    }catch(e){}
+    var a = $("outArea"); a.value = $("out").textContent; a.hidden = false; selectAll(a);
+    a.scrollIntoView({block:"center"});
   }, "복사했어요 — 피클 채팅에 붙여 넣어요");
 });
 
@@ -1277,7 +1289,12 @@ $("candList").addEventListener("click", function(e){
     var at = ["안녕하세요, " + c.name + " 매물 문의드려요.", "아직 계약할 수 있는 집인가요?", "관리비 포함 항목, 입주 가능일, 보증금 조정이 되는지 알려 주세요.", "가능하면 방 사진도 같이 부탁드려요."];
     if(c.link) at.splice(1, 0, "(" + c.link + ")");
     var atx = at.join("\n");
-    copyText(atx, function(){}, "문의 글을 복사했어요 — 문자나 카톡에 붙여 넣어요");
+    copyText(atx, function(){
+      var area = document.createElement("textarea");
+      area.className = "fallback"; area.readOnly = true; area.rows = 5; area.value = atx;
+      area.setAttribute("aria-label","문의 글");
+      card.querySelector(".card-in").appendChild(area); selectAll(area);
+    }, "문의 글을 복사했어요 — 문자나 카톡에 붙여 넣어요");
   }else if(act === "check"){
     state.checkSel = id; save(); showTab("check");
   }else if(act === "edit"){

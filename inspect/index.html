@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>매물 광고 검수기</title>
+<meta name="claude:search" content="블로그·당근·네이버에 올릴 부동산 매물 글을 붙여 넣으면 필수 표시 항목과 근거가 필요한 표현을 바로 점검하는 한국어 도구. 가격 정리, 빠진 칸 채우기, 광고 문구 정리본 복사, 검수 기록을 제공하며 모든 처리는 기기 안에서 한다.">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--sign:#FFC928;--sign-deep:#F2A900;--ink:#12203A;--paper:#F5F6F8;--mute:#5C6679;--line:#D8DCE4;--good:#12805C;--bad:#C8372D}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--ink);scroll-behavior:smooth}
+body{font-family:"Noto Sans KR",sans-serif;color:var(--ink);font-size:15px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+.app{max-width:460px;margin:0 auto;background:var(--paper);min-height:100vh;padding-bottom:40px}
+h1,h2,.num{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400}
+header{background:var(--sign);padding:22px 18px 16px;border-bottom:6px solid var(--ink)}
+h1{font-size:32px;line-height:1.15}
+header p{font-size:14px;font-weight:500;margin-top:4px}
+nav{position:sticky;top:0;z-index:5;display:flex;background:var(--ink);padding:0 8px}
+nav button{flex:1;min-height:52px;background:none;border:0;border-bottom:4px solid transparent;color:#fff;font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+nav button[aria-selected="true"]{color:var(--sign);border-bottom-color:var(--sign)}
+.chip{display:inline-block;margin-left:5px;background:var(--sign);color:var(--ink);border-radius:9px;padding:0 7px;font-size:13px}
+main{padding:16px 14px 0}
+section{margin-bottom:22px}
+h2{font-size:21px;margin-bottom:8px}
+.sub{font-size:13px;color:var(--mute)}
+.card{background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px}
+label{display:block;font-weight:700;margin-bottom:4px}
+textarea,input{width:100%;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font:400 16px/1.6 "Noto Sans KR",sans-serif;padding:12px}
+input{min-height:50px}
+#src{min-height:220px;resize:vertical;margin-top:8px}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #1667D9;outline-offset:2px}
+.btn{display:block;width:100%;min-height:54px;border:2px solid var(--ink);border-radius:13px;background:#fff;color:var(--ink);font:700 16px "Noto Sans KR",sans-serif;box-shadow:0 5px 0 var(--ink);cursor:pointer;margin-bottom:5px;padding:8px 12px;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn.main{background:var(--sign);font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:22px}
+.btn.armed{background:var(--bad);color:#fff}
+.row{display:flex;gap:10px;margin-top:10px}
+.row .btn{flex:1}
+.board{background:var(--ink);color:#fff;border-radius:16px;padding:18px 16px;border:4px solid var(--sign);position:relative;overflow:hidden}
+.board .num{font-size:76px;line-height:1;color:var(--sign)}
+.board .num small{font-size:24px;color:#fff;margin-left:4px}
+.board p{font-weight:700;margin-top:8px}
+.board .note{font-weight:400;font-size:13px;color:#C9D1E0}
+.meter{height:12px;background:#33415E;border-radius:6px;margin-top:12px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--sign);transition:width .35s}
+.stamp{position:absolute;right:16px;top:20px;border:4px solid var(--sign);color:var(--sign);border-radius:50%;width:84px;height:84px;display:flex;align-items:center;justify-content:center;font:400 26px "Black Han Sans",sans-serif;transform:rotate(-12deg);animation:stamp .4s ease-out}
+@keyframes stamp{from{transform:rotate(-12deg) scale(2);opacity:0}}
+.price{font:400 25px/1.35 "Black Han Sans",sans-serif}
+.price + .sub{margin-bottom:8px}
+.group{font-size:13px;font-weight:700;color:var(--mute);margin:12px 0 6px}
+.item{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:6px;font:inherit;color:inherit;cursor:pointer}
+.item.no{border-color:var(--bad);background:#FFF6F5}
+.mark{flex:none;width:30px;height:30px;border-radius:50%;background:var(--good);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.no .mark{background:var(--bad)}
+.item b{display:block}
+.item span.val{display:block;font-size:13px;color:var(--mute)}
+.fill{display:flex;gap:10px;align-items:center;margin-bottom:8px;background:#fff;border:2px dashed var(--ink);border-radius:12px;padding:8px 8px 8px 12px}
+.fill div{flex:1;min-width:0;font-size:14px}
+.fill button{flex:none;min-width:76px;min-height:48px;border:2px solid var(--ink);border-radius:10px;background:var(--sign);font:700 14px "Noto Sans KR",sans-serif;color:var(--ink);box-shadow:0 3px 0 var(--ink);cursor:pointer;margin-bottom:3px}
+.fill button.done{background:#fff}
+pre{white-space:pre-wrap;font:400 15px/1.7 "Noto Sans KR",sans-serif;overflow-wrap:anywhere}
+mark{background:linear-gradient(transparent 35%,var(--sign) 35%);color:inherit;font-weight:700}
+.marked{margin-top:8px;max-height:300px;overflow:auto}
+.stats{display:flex;gap:8px;margin-bottom:14px}
+.stats div{flex:1;background:var(--sign);border-radius:12px;padding:10px 4px;text-align:center;font-size:13px;font-weight:500}
+.stats .num{display:block;font-size:30px}
+.rec{display:flex;gap:12px;align-items:center;width:100%;min-height:60px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:6px;font:inherit;color:inherit;cursor:pointer}
+.rec .num{flex:none;width:46px;font-size:26px;text-align:center}
+.rec div{min-width:0;flex:1}
+.rec b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.field{margin-bottom:12px}
+.foot{font-size:13px;color:var(--mute);text-align:center;padding:4px 14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:min(92vw,420px);background:var(--ink);color:#fff;border:2px solid var(--sign);border-radius:12px;padding:10px 16px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.on{opacity:1}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>매물 광고 검수기</h1>
+    <p>올리기 전에 붙여 넣으면, 빠진 칸부터 보입니다.</p>
+  </header>
+  <nav role="tablist">
+    <button role="tab" data-tab="check" aria-selected="true">검수<span class="chip" id="chip" hidden></span></button>
+    <button role="tab" data-tab="log" aria-selected="false">내 기록</button>
+    <button role="tab" data-tab="office" aria-selected="false">내 사무소</button>
+  </nav>
+
+  <main id="tab-check">
+    <section>
+      <label for="src">매물 글</label>
+      <div class="sub">블로그·당근·네이버에 올릴 글을 그대로 붙여 넣으세요. 글은 이 기기 밖으로 나가지 않습니다.</div>
+      <textarea id="src" spellcheck="false"></textarea>
+      <div class="row"><button class="btn main" id="go">검수하기</button></div>
+      <div class="row">
+        <button class="btn" id="sample">예시 넣어 보기</button>
+        <button class="btn" id="clear">비우기</button>
+      </div>
+    </section>
+    <div id="result" hidden></div>
+  </main>
+
+  <main id="tab-log" hidden></main>
+
+  <main id="tab-office" hidden>
+    <section>
+      <h2>내 중개사무소 정보</h2>
+      <p class="sub">이 기기에만 저장됩니다. 저장해 두면 빠진 칸 문구와 정리본에 자동으로 채웁니다.</p>
+      <div class="card" style="margin-top:10px">
+        <div class="field"><label for="o-name">사무소 명칭</label><input id="o-name" autocomplete="off"></div>
+        <div class="field"><label for="o-addr">사무소 소재지</label><input id="o-addr" autocomplete="off"></div>
+        <div class="field"><label for="o-tel">연락처</label><input id="o-tel" inputmode="tel" autocomplete="off"></div>
+        <div class="field"><label for="o-reg">등록번호</label><input id="o-reg" autocomplete="off"></div>
+        <button class="btn main" id="o-save">저장</button>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const src = $('#src');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const store = {
+  get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
+};
+let records = store.get('adcheck.records', []);
+let office = store.get('adcheck.office', {name:'', addr:'', tel:'', reg:''});
+let currentId = null;
+let overrides = {};
+let lastClean = '';
+
+const SAMPLE = `[월세] 햇살 드는 남향 투룸, 급매!
+매물 소재지: 대구광역시 가람구 새솔동 12-3
+전용면적 42.5㎡ (약 12.8평)
+보증금 1000 / 월세 50
+3층 / 총 5층, 방 2개, 욕실 1개
+주차 1대 가능
+동네 최고의 위치, 마지막 기회입니다.
+햇빛마루공인중개사사무소 010-0000-0000`;
+
+const ITEMS = [
+  ['oname','중개사무소 명칭','중개사무소'],
+  ['oaddr','중개사무소 소재지','중개사무소'],
+  ['otel','연락처','중개사무소'],
+  ['oreg','등록번호','중개사무소'],
+  ['addr','매물 소재지','매물 기본'],
+  ['area','면적','매물 기본'],
+  ['price','가격','매물 기본'],
+  ['kind','종류','매물 기본'],
+  ['deal','거래 형태','매물 기본'],
+  ['date','사용승인일','상세 정보'],
+  ['floor','층(해당 층/총 층)','상세 정보'],
+  ['rooms','방·욕실 수','상세 정보'],
+  ['park','주차','상세 정보'],
+  ['fee','관리비','상세 정보'],
+  ['move','입주 가능일','상세 정보']
+];
+
+/* 아직 채우지 않은 빈칸 줄은 검사에서 뺀다 */
+const BLANK = /^\s*(중개사무소|사무소 소재지|연락처|등록번호|매물 소재지|전용면적|가격|매물 종류|거래 형태|사용승인일|층|방|주차|관리비|입주 가능일)[: ].*○○/;
+
+function template(key, deal){
+  const price = /매매/.test(deal) ? '가격: 매매 ○○만원'
+    : /전세/.test(deal) ? '가격: 전세 ○○만원'
+    : '가격: 보증금 ○○만원 / 월세 ○○만원';
+  return {
+    oname: office.name ? '중개사무소: ' + office.name : '중개사무소: ○○공인중개사사무소',
+    oaddr: office.addr ? '사무소 소재지: ' + office.addr : '사무소 소재지: ○○시 ○○구 ○○로 ○○',
+    otel: office.tel ? '연락처: ' + office.tel : '연락처: 010-○○○○-○○○○',
+    oreg: office.reg ? '등록번호: ' + office.reg : '등록번호: ○○○○○-○○○○-○○○○○',
+    addr: '매물 소재지: ○○구 ○○동 ○○',
+    area: '전용면적: ○○㎡',
+    price: price,
+    kind: '매물 종류: ○○(아파트·오피스텔·원룸 등)',
+    deal: '거래 형태: ○○(매매·전세·월세)',
+    date: '사용승인일: ○○○○년 ○○월 ○○일',
+    floor: '층: ○○층 / 총 ○○층',
+    rooms: '방 ○○개 / 욕실 ○○개',
+    park: '주차: 세대당 ○○대',
+    fee: '관리비: 월 ○○만원(포함 항목: ○○)',
+    move: '입주 가능일: ○○월 ○○일'
+  }[key];
+}
+
+/* ---------- 가격 읽기 (단위: 만원) ---------- */
+const N = '(?:\\d{1,3}(?:,\\d{3})+|\\d+(?:\\.\\d+)?)';
+const EOK = `${N}\\s?억(?:\\s?${N}\\s?천(?:\\s?${N}\\s?백)?(?:\\s?${N}(?=\\s?만))?|\\s?${N}\\s?백|\\s?${N}(?=\\s?만)|\\s?\\d{3,4}(?![\\d.평층호세㎡m-]))?(?:\\s?만)?(?:\\s?원)?`;
+const CHEON = `${N}\\s?천(?:\\s?${N}\\s?백)?(?:\\s?${N}(?=\\s?만))?(?:\\s?만)?(?:\\s?원)?`;
+const MAN = `${N}\\s?(?:백\\s?만|만)(?:\\s?원)?|${N}\\s?원`;
+const BARE = `${N}(?!\\d|[.,]\\d|\\s?(?:층|평|㎡|m|분|년|호|세대|룸|개(?!별)|%|억|천|백|만))`;
+const AMT = `(?:${EOK}|${CHEON}|${MAN}|${BARE})`;
+
+function toMan(s){
+  let t = s.replace(/[,\s]/g, '');
+  if (/^\d+(\.\d+)?원$/.test(t) && parseFloat(t) >= 10000) return parseFloat(t) / 10000;
+  t = t.replace(/원/g, '');
+  let total = 0;
+  const e = t.match(/^([\d.]+)억/);
+  if (e){ total += e[1] * 10000; t = t.slice(e[0].length); }
+  t = t.replace(/만$/, '');
+  for (const [unit, mul] of [['천', 1000], ['백', 100]]){
+    const m = t.match(new RegExp('([\\d.]+)' + unit));
+    if (m){ total += m[1] * mul; t = t.replace(m[0], ''); }
+  }
+  return total + (parseFloat(t) || 0);
+}
+function won(v){
+  const n = x => (Math.round(x * 100) / 100).toLocaleString('ko-KR');
+  const eok = Math.floor(v / 10000), rest = v - eok * 10000;
+  if (!eok) return n(v) + '만원';
+  return n(eok) + '억' + (rest ? ' ' + n(rest) + '만' : '') + '원';
+}
+function readPrice(text){
+  const t = text.replace(/(관리비|주차비)[^\n,\/]*/g, ' ');
+  const find = label => {
+    const m = t.match(new RegExp(`(?:${label})\\s*[:：]?\\s*(${AMT})`));
+    return m ? {v: toMan(m[1]), m: m[0]} : null;
+  };
+  const p = {sale: find('매매\\s?(?:금액|가)?|분양가'), jeon: find('전세\\s?(?:보증금|금액|금|가)?'), dep: null, rent: null, key: find('권리금')};
+  let s = t.match(new RegExp(`(?:월\\s?세|보증금(?:\\s?\\/\\s?월세)?|보\\s?\\/\\s?월|임대료?)\\s*[:：)\\]]?\\s*(${AMT})\\s?\\/\\s?(?:월\\s?)?(${AMT})`));
+  if (!s && /월\s?세/.test(t)){
+    const g = t.match(new RegExp(`(?:^|[^\\d\\/.,\\-])(${AMT})\\s?\\/\\s?(\\d{1,3})(?:\\s?만)?(?:\\s?원)?(?![\\d\\/.\\-평㎡층m]|\\s?(?:층|평|대|개))`, 'm'));
+    if (g && toMan(g[1]) >= 100 && +g[2] >= 5) s = g;
+  }
+  if (s){
+    p.dep = {v: toMan(s[1]), m: s[0]};
+    p.rent = {v: toMan(s[2]), m: s[0]};
+  } else {
+    p.dep = find('보증금');
+    p.rent = find('월\\s?세|월\\s?차임|월\\s?임대료');
+    if (!p.rent){
+      const m = t.match(/(?:^|[\s\/,(·])월\s?(\d[\d,]*)\s?만(?:\s?원)?/);
+      if (m) p.rent = {v: toMan(m[1]), m: m[0].trim()};
+    }
+  }
+  const rows = [];
+  if (p.sale) rows.push('매매 ' + won(p.sale.v));
+  if (p.jeon) rows.push('전세 ' + won(p.jeon.v));
+  if (p.rent) rows.push((p.dep ? '보증금 ' + won(p.dep.v) + ' / ' : '') + '월세 ' + won(p.rent.v));
+  else if (p.dep && !p.jeon) rows.push('보증금 ' + won(p.dep.v));
+  p.rows = rows;
+  if (p.key) p.rows.push('권리금 ' + won(p.key.v));
+  p.ok = !!(p.sale || p.jeon || p.rent || (p.dep && /전세/.test(t)));
+  p.matches = [p.sale, p.jeon, p.dep, p.rent, p.key].filter(Boolean).map(x => x.m);
+  return p;
+}
+
+/* ---------- 항목 찾기 ---------- */
+const NOT_PLACE = /^(즉시|다시|역시|동시|입구|출구|가구|인구|도시|표시|상시|수시|당시|친구|연구|요구)$/;
+function findAddr(line){
+  const long = /(?:[가-힣]{1,9}(?:시|도|군|구)\s+){1,3}[가-힣0-9·]{1,12}(?:동|읍|면|리|가|로|길)(?:\s?\d+(?:-\d+)?(?:번길|번지|가)?)?(?=$|[^가-힣]|에|의|소재)/g;
+  for (const m of line.match(long) || []){
+    if (!m.split(/\s+/).some(w => NOT_PLACE.test(w))) return m;
+  }
+  const short = line.match(/[가-힣]{2,10}(?:동|읍|면|리|로|길)\s?\d+(?:-\d+)?(?:번길|번지)?(?!\d|[.,-]\d|\s?(?:분|m|미터|개|층|대|호선|만|억|천|년|월|일|세대|평|㎡|%))/);
+  return short ? short[0] : '';
+}
+const looksPlace = v => /[가-힣0-9](?:동|읍|면|리|로|길|가)(?![가-힣])|(?:동|읍|면|리|로|길)\s?\d/.test(v);
+/* 쉼표·빗금 앞까지만 자르기 (괄호 안과 1,000 같은 쉼표는 유지) */
+const seg = s => s.match(/^(?:\([^)\n]*\)|,(?=\d{3})|[^,\/|\n(])*/)[0].trim();
+const hit = (v, m, hint) => ({ok: !!v, v: v || '', m: m || v || '', hint: hint || ''});
+
+function analyze(raw){
+  const lines = raw.split('\n').filter(l => !BLANK.test(l));
+  const text = lines.join('\n');
+  const r = {};
+  let m;
+
+  m = text.match(/(?:중개\s?사무소(?:\s?명칭)?|상호|사무소\s?명(?:칭)?|업소명)\s*[:：]\s*([^\n\/|,]+)/)
+    || text.match(/([가-힣A-Za-z0-9]+\s?(?:공인중개사\s?사무소|공인중개사|부동산\s?중개\s?(?:사무소|법인)|부동산\s?중개|중개법인|공인중개))/)
+    || text.match(/([가-힣A-Za-z0-9]{2,}부동산)(?![가-힣])/);
+  r.oname = office.name && text.includes(office.name) ? hit(office.name) : hit(m && m[1].trim(), m && m[0]);
+
+  let paddr = null, oaddr = null, seenOffice = false;
+  for (const line of lines){
+    const isOffice = /사무소|공인중개|중개법인|대표|등록번호/.test(line);
+    if (isOffice) seenOffice = true;
+    let lm = line.match(/사무소\s?(?:소재지|주소|위치)\s*[:：]?\s*([^\n]+)/);
+    if (lm && looksPlace(lm[1])){ oaddr = oaddr || hit(lm[1].trim(), lm[0]); continue; }
+    lm = !isOffice && line.match(/(?:매물\s?)?(?:소재지|주소|위치)\s*[:：]\s*([^\n]+)/);
+    if (lm && looksPlace(lm[1])){ paddr = paddr || hit(lm[1].trim(), lm[0]); continue; }
+    const a = findAddr(line);
+    if (!a) continue;
+    if (isOffice) oaddr = oaddr || hit(a);
+    else if (!paddr) paddr = hit(a);
+    else if (seenOffice && a !== paddr.v) oaddr = oaddr || hit(a);
+  }
+  r.oaddr = office.addr && text.includes(office.addr) ? hit(office.addr) : (oaddr || hit(''));
+  r.addr = paddr || hit('');
+
+  m = text.match(/(?:^|[^\d-])((?:01[016789]|02|0[3-6]\d|070|050\d)[-.\s)]{0,2}\d{3,4}[-.\s]?\d{4}(?!\d)|1[5-9]\d{2}-\d{4}(?![\d-]))/);
+  r.otel = office.tel && text.includes(office.tel) ? hit(office.tel) : hit(m && m[1]);
+
+  const noBiz = text.replace(/사업자\s?등록\s?번호\s*[:：]?\s*[\d-]+/g, '');
+  m = noBiz.match(/(?:등록\s?번호|개설\s?등록(?:\s?번호)?)\s*[:：]?\s*((?:제\s?)?[가-힣]{0,3}\s?\d[\d가-힣-]{3,25})/)
+    || noBiz.match(/(?:^|[^\d-])(\d{5}-\d{4}-\d{5})(?!\d)/);
+  r.oreg = office.reg && text.includes(office.reg) ? hit(office.reg) : hit(m && m[1].trim(), m && m[0].trim());
+
+  m = text.match(/(?:(?:전용|공급|계약|대지|연)\s?(?:면적)?|면적|평수)?\s*[:：]?\s*약?\s?\d+(?:\.\d+)?\s?(?:㎡|m²|m2|제곱미터|평(?![일화지가])|py)/i)
+    || text.match(/평수\s*[:：]?\s*\d+(?:\.\d+)?/);
+  r.area = hit(m && m[0].trim());
+
+  const price = readPrice(text);
+  r.price = {ok: price.ok, v: price.rows.join(' · '), m: '', hint: price.dep && !price.ok ? '보증금만 읽었고 월세를 못 읽음' : ''};
+
+  m = text.match(/도시형\s?생활주택|지식산업센터|아파트|오피스텔|원룸|투룸|쓰리룸|1\.5룸|빌라|다세대|다가구|연립|단독\s?주택|주택|상가|점포|사무실|토지|공장|창고/);
+  r.kind = hit(m && m[0]);
+
+  const deals = [...new Set(text.match(/매매|전세(?!대출|자금)|월세|단기\s?임대|분양(?!가)|임대(?!료|인)/g) || [])];
+  if (!deals.length && price.rent) deals.push('월세');
+  r.deal = hit(deals.join('·'), deals[0]);
+
+  const YMD = '(?:19|20)\\d{2}(?:\\s?[.\\-\\/년]\\s?\\d{1,2}(?:\\s?[.\\-\\/월](?:\\s?\\d{1,2}\\s?일?)?)?|\\s?년)?';
+  m = text.match(new RegExp(`(?:사용\\s?승인(?:일자|일)?|준공(?:일자|일|년월|년도|연도)?|건축\\s?(?:년도|연도))\\s*[:：]?\\s*(${YMD}|\\d{2}년(?:\\s?\\d{1,2}월)?)`))
+    || text.match(new RegExp(`(${YMD})\\s?(?:에\\s)?(?:사용\\s?승인|준공)`));
+  r.date = hit(m && m[1].trim(), m && m[0]);
+
+  const F = '(지하\\s?\\d{1,2}|B\\d|\\d{1,3}|저|중|고)';
+  let cur = '', total = '';
+  if ((m = text.match(new RegExp(`${F}\\s?층?\\s?\\/\\s?(?:총\\s?|전체\\s?)?(\\d{1,3})\\s?층`)))
+    || (m = text.match(new RegExp(`${F}\\s?층\\s?[(,·]?\\s?(?:총|전체)\\s?(\\d{1,3})\\s?층`)))){ cur = m[1]; total = m[2]; }
+  else if ((m = text.match(new RegExp(`(\\d{1,3})\\s?층\\s?(?:건물\\s?)?중\\s?(?:에\\s?)?${F}\\s?층`)))
+    || (m = text.match(new RegExp(`(?:총|전체)\\s?(\\d{1,3})\\s?층[^\\n]{0,10}?${F}\\s?층`)))){ cur = m[2]; total = m[1]; }
+  else m = text.match(/층\s*[:：]\s*(\d{1,3})\s?\/\s?(\d{1,3})/);
+  if (m && !cur){ cur = m[1]; total = m[2]; }
+  r.floor = m ? hit(`${cur}층 / 총 ${total}층`, m[0]) : hit('', '', /\d\s?층/.test(text) ? '층이 한쪽만 있음. 해당 층과 총 층을 함께' : '');
+
+  const room = text.match(/(?:^|[^주난냉다])방\s*[:：]?\s*(\d)(?!\d)\s?개?/m) || text.match(/(\d)\s?룸|원룸|투룸|쓰리룸/);
+  const bath = text.match(/(?:욕실|화장실)\s*(?:수)?\s*[:：]?\s*(\d)\s?개?/) || text.match(/(\d)\s?욕실/);
+  const both = text.match(/방\s?[\/·]\s?(?:욕실|화장실)(?:\s?수)?\s*[:：]?\s*(\d)\s?개?\s?[\/·]\s?(\d)\s?개?/);
+  if (both) r.rooms = hit(`방 ${both[1]}개 · 욕실 ${both[2]}개`, both[0]);
+  else if (room && bath){
+    const count = room[1] || {원룸:1, 투룸:2, 쓰리룸:3}[room[0]];
+    r.rooms = hit(`방 ${count}개 · 욕실 ${bath[1]}개`, room[0].trim());
+    r.rooms.extra = bath[0];
+  } else r.rooms = hit('', '', room ? '욕실 수가 없음' : bath ? '방 수가 없음' : '');
+
+  m = text.match(/주차(?:장|\s?대수|\s?공간)?[^\n,|]{0,14}?(?:\d+(?:\.\d+)?\s?대|가능|불가|있음|없음|완비|무료|협의)/);
+  r.park = hit(m && m[0].replace(/^주차\s*[:：]?\s*/, ''), m && m[0]);
+
+  m = text.match(/관리비\s*[:：]?\s*([^\n]*)/);
+  const fee = m ? seg(m[1]) : '';
+  r.fee = /\d[\d,.]*\s?(?:만|천|원)|^(?:월\s?)?\d|없음|실비/.test(fee) ? hit(fee, m[0].slice(0, m[0].indexOf(fee) + fee.length))
+    : hit('', '', m ? '관리비 금액이 없음' : '');
+
+  m = text.match(/(?:입주|이사)\s?(?:가능)?\s?(?:일자|일|시기|날짜)?\s*[:：]?\s*(즉시[^\n,\/]{0,6}|바로[^\n,\/]{0,6}|협의[^\n,\/]{0,8}|공실|(?:20\d{2}\s?[.\-년]\s?)?\d{1,2}\s?[월.\/\-]\s?(?:\d{1,2}\s?일?|초|중순|말)?[^\n,\/]{0,6})/)
+    || text.match(/((?:즉시|바로)\s?입주(?:\s?가능)?)/);
+  r.move = hit(m && m[1].trim(), m && m[0]);
+
+  return {items: r, price, text, lines, blanks: raw.split('\n').length - lines.length};
+}
+
+/* ---------- 근거가 필요한 표현 ---------- */
+const RISKY = /최고(?!층)|최저가|최저|최상|무조건|100\s?%|100\s?프로|보장|확정\s?수익|수익\s?확정|급매|대박|마지막\s?기회|로[얄열]\s?층|초특급|유일|완벽|절대/g;
+function highlight(text){
+  return esc(text).replace(RISKY, w => `<mark>${w}</mark>`);
+}
+
+function judge(a){
+  const state = {};
+  ITEMS.forEach(([k]) => state[k] = k in overrides ? overrides[k] : a.items[k].ok);
+  const missing = ITEMS.filter(([k]) => !state[k]);
+  const risky = a.text.match(RISKY) || [];
+  const kinds = new Set(risky.map(w => w.replace(/\s/g, ''))).size;
+  const filled = Math.round((ITEMS.length - missing.length) / ITEMS.length * 100);
+  return {state, missing, risky, score: Math.max(0, filled - Math.min(10, kinds * 2))};
+}
+
+/* ---------- 정리본 ---------- */
+function cleanCopy(a, j){
+  const it = a.items;
+  const val = k => j.state[k] ? it[k].v : '';
+  const mine = {oname: office.name, oaddr: office.addr, otel: office.tel, oreg: office.reg};
+  const place = val('addr') ? val('addr').split(/\s+/).slice(-3).join(' ') : '';
+  const head = [val('deal') ? `[${val('deal')}]` : '', place, val('kind')].filter(Boolean).join(' ');
+  const out = [];
+  if (head) out.push(head, '');
+  if (a.price.rows.length) out.push('■ 가격', ...a.price.rows, '');
+  const info = [['addr','소재지'],['kind','종류'],['deal','거래 형태'],['area','면적'],['floor','층'],['rooms','방·욕실'],['date','사용승인일'],['park','주차'],['fee','관리비'],['move','입주 가능일']]
+    .filter(([k]) => val(k))
+    .map(([k, label]) => `· ${label}: ${k === 'area' ? val(k).replace(/^(면적|평수)\s*[:：]?\s*/, '') : val(k)}`);
+  if (info.length) out.push('■ 매물 정보', ...info, '');
+
+  const used = [...a.price.matches];
+  Object.values(it).forEach(x => { if (x.m) used.push(x.m); if (x.extra) used.push(x.extra); });
+  used.sort((x, y) => y.length - x.length);
+  const rest = a.lines.filter(line => {
+    let left = line;
+    used.forEach(u => left = left.split(u).join(''));
+    if (left === line) return line.trim() !== '';
+    return (left.match(/[가-힣]/g) || []).length >= 8;
+  });
+  if (rest.length) out.push('■ 설명', ...rest, '');
+
+  const agent = [['oname','명칭'],['oaddr','소재지'],['otel','연락처'],['oreg','등록번호']]
+    .map(([k, label]) => [label, val(k) || mine[k]])
+    .filter(x => x[1]).map(([label, v]) => `· ${label}: ${v}`);
+  if (agent.length) out.push('■ 중개사무소', ...agent);
+  return out.join('\n').trim();
+}
+
+/* ---------- 화면 그리기 ---------- */
+function render(){
+  const raw = src.value;
+  const box = $('#result'), chip = $('#chip');
+  if (!raw.trim()){ box.hidden = true; chip.hidden = true; return null; }
+  const a = analyze(raw), j = judge(a);
+  const names = j.missing.map(x => x[1]);
+  const diag = names.length ? `빠진 것 ${names.length}개 — ${names.join(', ')}` : '필수 항목이 모두 있습니다';
+  const notes = [];
+  if (j.risky.length) notes.push(`근거가 있어야 하는 표현 ${j.risky.length}곳`);
+  if (a.blanks) notes.push(`아직 안 채운 빈칸 ${a.blanks}줄`);
+
+  let h = `<section id="score"><div class="board">
+    <div class="num">${j.score}<small>/ 100</small></div>
+    ${j.score === 100 ? '<div class="stamp">만점</div>' : ''}
+    <div class="meter"><i style="width:${j.score}%"></i></div>
+    <p>${esc(diag)}</p>
+    ${notes.length ? `<p>${esc(notes.join(' · '))}</p>` : ''}
+    <p class="note">항목 채움 비율에서, 근거가 필요한 표현 한 종류마다 2점씩(최대 10점) 뺍니다.</p>
+  </div></section>`;
+
+  h += `<section><h2>가격 한눈에</h2><div class="card">${
+    a.price.rows.length ? a.price.rows.map(x => `<div class="price">${esc(x)}</div>`).join('')
+    : '<div class="price">읽지 못함</div><div class="sub">‘매매 3억’, ‘보증금 1000 / 월세 50’처럼 적으면 읽습니다.</div>'}</div></section>`;
+
+  if (j.missing.length){
+    h += '<section><h2>빠진 칸 채우기</h2>';
+    j.missing.forEach(([k]) => {
+      const line = template(k, a.items.deal.v);
+      const added = raw.split('\n').includes(line);
+      h += `<div class="fill"><div>${esc(line)}</div><button data-act="fill" data-key="${k}" class="${added ? 'done' : ''}">${added ? '빈칸 가기' : '넣기'}</button></div>`;
+    });
+    if (j.missing.length > 1) h += '<button class="btn" data-act="fillall">빠진 칸 모두 글 아래에 넣기</button>';
+    h += '</section>';
+  }
+
+  h += '<section><h2>필수 표시 항목</h2><div class="sub">자동으로 잘못 봤거나 해당 없는 항목은 눌러서 바꾸세요.</div>';
+  let group = '';
+  ITEMS.forEach(([k, label, g]) => {
+    if (g !== group){ group = g; h += `<div class="group">${g}</div>`; }
+    const ok = j.state[k], x = a.items[k], manual = k in overrides;
+    const desc = manual ? `직접 ${ok ? '있음' : '없음'}으로 표시${ok && x.v ? ' · ' + x.v : ''}` : ok ? x.v : (x.hint || '글에서 찾지 못함');
+    h += `<button class="item ${ok ? '' : 'no'}" data-act="toggle" data-key="${k}" aria-pressed="${ok}">
+      <span class="mark" aria-hidden="true">${ok ? '✔\uFE0E' : '✖\uFE0E'}</span>
+      <span><b>${label}<span hidden> ${ok ? '있음' : '없음'}</span></b><span class="val">${esc(desc)}</span></span></button>`;
+  });
+  h += '</section>';
+
+  h += '<section><h2>표현 살펴보기</h2><div class="card">';
+  h += j.risky.length
+    ? `<b>근거가 있어야 하는 표현</b><div class="sub">형광펜 친 곳을 확인하세요.</div><pre class="marked">${highlight(a.text)}</pre>`
+    : '<div class="sub">표시할 표현을 찾지 못했습니다.</div>';
+  h += '</div></section>';
+
+  lastClean = cleanCopy(a, j);
+  h += `<section><h2>광고 문구 정리본</h2>
+    <div class="sub">찾은 값을 순서대로 다시 놓았습니다. ${names.length ? '없는 항목은 빠져 있을 수 있으니 채운 뒤 복사하세요.' : '올리기 전에 한 번 읽어 보세요.'}${office.name ? ' 사무소 정보는 저장한 값으로 채웁니다.' : ''}</div>
+    <div class="card" style="margin:8px 0 10px"><pre>${esc(lastClean)}</pre></div>
+    <button class="btn main" data-act="copy">정리본 복사</button>
+    <textarea id="manual" readonly rows="10" hidden aria-label="복사할 정리본" style="margin-top:10px"></textarea></section>
+    <p class="foot">최종 판단은 최신 법령과 협회 안내로 확인</p>`;
+
+  box.innerHTML = h;
+  box.hidden = false;
+  chip.textContent = j.score + '점';
+  chip.hidden = false;
+  return j;
+}
+
+/* ---------- 기록 ---------- */
+const firstLine = t => (t.split('\n').find(l => l.trim()) || '').trim().slice(0, 40);
+const isSample = t => firstLine(t) === firstLine(SAMPLE);
+
+/* create=true 면 새 기록을 만들고, 아니면 열려 있는 기록만 고친다 */
+function save(j, create){
+  const text = src.value;
+  if (!j || isSample(text)) return;
+  let rec = records.find(x => x.id === currentId) || records.find(x => x.text === text);
+  if (!rec && !create) return;
+  if (!rec) rec = {id: Date.now(), t: Date.now()};
+  Object.assign(rec, {title: firstLine(text), text, score: j.score, ov: {...overrides}});
+  currentId = rec.id;
+  if (create){
+    rec.t = Date.now();
+    records = [rec, ...records.filter(x => x !== rec)].slice(0, 30);
+  }
+  if (!store.set('adcheck.records', records)) toast('이 브라우저에서는 기록을 저장할 수 없어요');
+}
+
+function renderLog(){
+  const now = new Date();
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7).getTime();
+  const week = records.filter(x => x.t >= monday);
+  const avg = week.length ? Math.round(week.reduce((s, x) => s + x.score, 0) / week.length) : '-';
+  let streak = 0;
+  while (streak < records.length && records[streak].score === 100) streak++;
+  let h = `<section><h2>내 기록</h2>
+    <div class="stats">
+      <div><span class="num">${avg}</span>이번 주 평균</div>
+      <div><span class="num">${streak}</span>연속 만점</div>
+      <div><span class="num">${records.length}</span>저장한 글</div>
+    </div>`;
+  if (!records.length){
+    h += '<div class="card">아직 기록이 없습니다. 글을 붙여 넣고 검수하면 최근 30개까지 이 기기에 남습니다.</div>';
+  } else {
+    if (streak > 1) h += `<p style="font-weight:700;margin-bottom:8px">연속 만점 ${streak}개, 흐름이 좋습니다.</p>`;
+    records.forEach(x => {
+      const d = new Date(x.t);
+      h += `<button class="rec" data-act="open" data-id="${x.id}"><span class="num" style="color:${x.score === 100 ? 'var(--good)' : 'var(--ink)'}">${x.score}</span>
+        <div><b>${esc(x.title)}</b><span class="sub">${d.getMonth() + 1}월 ${d.getDate()}일 · 눌러서 다시 열기</span></div></button>`;
+    });
+    h += '<div style="margin-top:14px"><button class="btn" id="wipe">기록 모두 지우기</button></div>';
+  }
+  $('#tab-log').innerHTML = h + '</section>';
+}
+
+/* ---------- 동작 ---------- */
+let toastTimer;
+function toast(msg){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 2200);
+}
+/* 두 번 눌러야 실행 */
+function armed(btn, ask){
+  if (btn.classList.contains('armed')){
+    clearTimeout(btn.timer);
+    btn.classList.remove('armed');
+    btn.textContent = btn.label;
+    return true;
+  }
+  btn.label = btn.textContent;
+  btn.textContent = ask;
+  btn.classList.add('armed');
+  btn.timer = setTimeout(() => { btn.classList.remove('armed'); btn.textContent = btn.label; }, 3000);
+  return false;
+}
+function showTab(name){
+  ['check', 'log', 'office'].forEach(n => $('#tab-' + n).hidden = n !== name);
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
+  if (name === 'log') renderLog();
+  window.scrollTo(0, 0);
+}
+function fresh(){ currentId = null; overrides = {}; }
+function update(){ save(render(), false); }
+
+function appendLines(lines){
+  const have = src.value.split('\n');
+  const add = lines.filter(l => !have.includes(l));
+  if (add.length) src.value = src.value.replace(/\s+$/, '') + '\n' + add.join('\n');
+  return add.length;
+}
+function goBlank(line){
+  const at = src.value.indexOf(line);
+  const pos = at < 0 ? -1 : src.value.indexOf('○○', at);
+  if (pos < 0) return;
+  let end = pos;
+  while (src.value[end] === '○') end++;
+  src.focus();
+  src.setSelectionRange(pos, end);
+  src.scrollTop = Math.max(0, (src.value.slice(0, pos).split('\n').length - 3) * 26);
+  src.scrollIntoView({block: 'center'});
+}
+
+let typing;
+src.addEventListener('input', () => {
+  clearTimeout(typing);
+  if (!src.value.trim()) fresh();
+  typing = setTimeout(update, 300);
+});
+src.addEventListener('paste', () => {
+  const replaced = !src.value.trim() || (src.selectionStart === 0 && src.selectionEnd === src.value.length);
+  if (replaced) fresh();
+  setTimeout(() => {
+    clearTimeout(typing);
+    const j = render();
+    save(j, true);
+    if (j) toast(`검수했어요. ${j.score}점`);
+  }, 0);
+});
+
+$('#go').addEventListener('click', () => {
+  clearTimeout(typing);
+  const j = render();
+  if (!j){ src.focus(); toast('먼저 매물 글을 붙여 넣으세요'); return; }
+  save(j, true);
+  if (isSample(src.value)) toast('예시 글은 기록에 남기지 않아요');
+  src.blur();
+  $('#score').style.scrollMarginTop = '64px';
+  $('#score').scrollIntoView();
+});
+$('#sample').addEventListener('click', e => {
+  if (src.value.trim() && !isSample(src.value) && !records.some(x => x.text === src.value)){
+    if (!armed(e.currentTarget, '쓰던 글을 바꿀까요?')) return;
+  }
+  fresh();
+  src.value = SAMPLE;
+  render();
+  toast('예시 글입니다. 빠진 칸을 채워 보세요');
+});
+$('#clear').addEventListener('click', e => {
+  if (!src.value) return;
+  if (!armed(e.currentTarget, '한 번 더 누르면 비움')) return;
+  clearTimeout(typing);
+  src.value = '';
+  fresh();
+  render();
+});
+
+document.addEventListener('click', async e => {
+  const tab = e.target.closest('[data-tab]');
+  if (tab){ showTab(tab.dataset.tab); return; }
+
+  const wipe = e.target.closest('#wipe');
+  if (wipe){
+    if (!armed(wipe, '한 번 더 누르면 모두 삭제')) return;
+    records = [];
+    currentId = null;
+    store.set('adcheck.records', records);
+    renderLog();
+    toast('기록을 지웠어요');
+    return;
+  }
+
+  const btn = e.target.closest('[data-act]');
+  if (!btn) return;
+  const {act, key, id} = btn.dataset;
+
+  if (act === 'copy'){
+    try {
+      await navigator.clipboard.writeText(lastClean);
+      toast('정리본을 복사했어요');
+    } catch(err){
+      const m = $('#manual');
+      m.value = lastClean;
+      m.hidden = false;
+      m.focus();
+      m.select();
+      toast('글을 길게 눌러 복사하세요');
+    }
+    return;
+  }
+  if (act === 'open'){
+    const rec = records.find(x => x.id === Number(id));
+    if (!rec) return;
+    clearTimeout(typing);
+    currentId = rec.id;
+    overrides = {...rec.ov};
+    src.value = rec.text;
+    showTab('check');
+    render();
+    return;
+  }
+
+  clearTimeout(typing);
+  const a = analyze(src.value);
+  if (act === 'toggle'){
+    const next = !judge(a).state[key];
+    if (next === a.items[key].ok) delete overrides[key];
+    else overrides[key] = next;
+  }
+  if (act === 'fill'){
+    const line = template(key, a.items.deal.v);
+    if (!appendLines([line])){ goBlank(line); return; }
+    toast(line.includes('○○') ? '글 아래에 넣었어요. ○○를 채워 주세요' : '저장한 정보를 글 아래에 넣었어요');
+  }
+  if (act === 'fillall'){
+    const n = appendLines(judge(a).missing.map(([k]) => template(k, a.items.deal.v)));
+    toast(n ? `${n}줄을 넣었어요. ○○를 채워 주세요` : '이미 모두 넣었어요');
+  }
+  update();
+  if (key){
+    const again = document.querySelector(`[data-act="${act}"][data-key="${key}"]`);
+    if (again) again.focus({preventScroll: true});
+  }
+});
+
+const FIELDS = ['name', 'addr', 'tel', 'reg'];
+FIELDS.forEach(f => $('#o-' + f).value = office[f] || '');
+$('#o-save').addEventListener('click', () => {
+  FIELDS.forEach(f => office[f] = $('#o-' + f).value.trim());
+  const ok = store.set('adcheck.office', office);
+  toast(ok ? '이 기기에 저장했어요' : '저장할 수 없어 이번에만 사용합니다');
+  update();
+});
+</script>
+</body>
+</html>

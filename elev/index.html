@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>닫힘 버튼</title>
+<meta name="claude:search" content="출근길 아파트 엘리베이터에서 30초 동안 닫힘 버튼을 연타해 층을 내려가는 한국어 모바일 미니게임. 뛰어오는 이웃은 열림으로 태우고, 오다가 마는 사람은 눈치껏 걸러야 한다. 노란 부동산 간판 모양이며 연타 게임, 반응속도 게임과 비슷하다.">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--sign:#FFC928;--sign-deep:#F2A900;--ink:#12203A;--paper:#F5F6F8;--mute:#5C6679;--line:#D8DCE4;--good:#12805C;--bad:#C8372D;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--ink);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;overflow-x:hidden}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.app{position:relative;max-width:460px;margin:0 auto;height:100vh;height:100dvh;min-height:560px;display:flex;flex-direction:column;background:var(--paper);overflow:hidden}
+.title,.num,.big{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;font-variant-numeric:tabular-nums}
+header{background:var(--sign);border-bottom:4px solid var(--ink);padding:6px 14px;display:flex;justify-content:space-between;align-items:center}
+.title{font-size:28px}
+.rounds{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.hud{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;background:#fff;border-bottom:1px solid var(--line);padding:4px 0}
+.hud span{display:block;font-size:13px;color:var(--mute)}
+.hud .num{font-size:28px;line-height:1.15}
+.hud .low{color:var(--bad)}
+.dex{display:flex;gap:4px;padding:5px 10px;align-items:center;font-size:13px;color:var(--mute)}
+.dex b{flex:1;text-align:center;font-size:13px;font-weight:700;border:1px dashed var(--line);border-radius:6px;padding:2px 0;color:#9aa2b1;white-space:nowrap}
+.dex b.on{background:var(--sign);border:1px solid var(--ink);color:var(--ink)}
+
+.scene{position:relative;flex:1;min-height:200px;margin:0 10px;background:#aab2c0;border:4px solid var(--ink);border-radius:10px 10px 0 0;overflow:hidden}
+.panel{position:absolute;top:0;left:0;right:0;height:46px;background:var(--ink);color:var(--sign);display:flex;justify-content:center;align-items:center;gap:8px;z-index:3}
+.panel .num{font-size:30px}
+.opening{position:absolute;top:56px;bottom:14px;left:8%;right:8%;overflow:hidden;background:#e4e7ed;border:3px solid var(--ink)}
+.hall{position:absolute;left:0;right:0;bottom:0;height:34%;background:#c4cad5;border-top:3px solid #98a1b2}
+.far{position:absolute;left:36%;right:36%;bottom:34%;height:40%;background:#8d97aa}
+.person{position:absolute;left:50%;bottom:0;height:82%;aspect-ratio:100/160;transform-origin:50% 100%;display:none}
+.person svg{width:100%;height:100%;display:block}
+.door{position:absolute;top:0;bottom:0;width:50.5%;background:linear-gradient(90deg,#7d879a,#b9c1ce 45%,#8d97a9);border:2px solid var(--ink);will-change:transform}
+.door.l{left:0}.door.r{right:0}
+.bubble{position:absolute;top:66px;left:50%;transform:translateX(-50%);background:#fff;border:3px solid var(--ink);border-radius:16px;padding:6px 14px;font-weight:900;font-size:18px;white-space:nowrap;z-index:4;display:none}
+.bubble:after{content:"";position:absolute;left:50%;bottom:-9px;width:12px;height:12px;margin-left:-6px;background:#fff;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:rotate(45deg)}
+.bubble.bad{color:var(--bad)}
+.guide{position:absolute;left:14px;right:14px;bottom:24px;background:var(--sign);border:3px solid var(--ink);border-radius:10px;padding:10px;text-align:center;font-size:15px;font-weight:700;line-height:1.55;z-index:4}
+.guide strong{display:block;font-size:22px;font-family:"Black Han Sans",sans-serif;font-weight:400}
+.pop{position:absolute;left:0;right:0;top:42%;text-align:center;font-family:"Black Han Sans",sans-serif;font-size:34px;color:var(--good);-webkit-text-stroke:5px #fff;paint-order:stroke fill;z-index:5;pointer-events:none;animation:pop .8s ease-out forwards}
+.pop.bad{color:var(--bad)}
+@keyframes pop{0%{transform:scale(.5)}20%{transform:scale(1.15)}100%{transform:translateY(-50px);opacity:0}}
+.flash-good{animation:fg .35s}.flash-bad{animation:shake .45s}
+@keyframes fg{0%{box-shadow:inset 0 0 0 100px rgba(18,128,92,.35)}100%{box-shadow:inset 0 0 0 0 rgba(18,128,92,0)}}
+.flash-good:after,.flash-bad:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;animation:inherit}
+@keyframes shake{0%,100%{transform:translateX(0)}15%,55%{transform:translateX(-9px)}35%,75%{transform:translateX(9px)}}
+.flash-bad .opening{border-color:var(--bad)}
+
+.controls{padding:8px 14px calc(14px + env(safe-area-inset-bottom))}
+.gauge{height:18px;border:2px solid var(--ink);border-radius:9px;background:#fff;overflow:hidden;position:relative}
+.gauge i{display:block;height:100%;width:100%;background:var(--sign-deep);transform-origin:left;transform:scaleX(0)}
+.gauge-label{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;margin-bottom:2px}
+.buttons{display:flex;gap:12px;margin-top:9px;align-items:stretch}
+button{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;color:var(--ink);border:3px solid var(--ink);border-radius:16px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:4px solid var(--good);outline-offset:3px}
+.btn{box-shadow:0 5px 0 var(--ink)}
+.btn.down,.btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+#close{flex:1;height:104px;font-size:44px;background:var(--sign)}
+#close.down{background:var(--sign-deep)}
+#open{width:96px;height:104px;font-size:26px;background:#fff}
+#open.down{background:var(--line)}
+
+.result{position:absolute;inset:0;background:rgba(18,32,58,.82);display:none;flex-direction:column;justify-content:flex-end;z-index:10;overflow-y:auto}
+.result.show{display:flex}
+.card{background:var(--paper);border-top:6px solid var(--sign);border-radius:20px 20px 0 0;padding:16px 18px calc(20px + env(safe-area-inset-bottom));text-align:center;margin-top:auto}
+.card .small{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+#rScore{font-size:84px;line-height:1.05}
+#rGap{font-size:32px;line-height:1.25;color:var(--bad);margin:2px 0}
+#rGap.win{color:var(--good)}
+#rNear{font-size:15px;font-weight:700;margin-bottom:8px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;border:2px solid var(--ink);border-radius:10px;background:#fff;margin-bottom:14px}
+.stats div{padding:6px 2px;font-size:13px;color:var(--mute)}
+.stats b{display:block;font-size:19px;color:var(--ink);font-family:"Black Han Sans",sans-serif;font-weight:400;font-variant-numeric:tabular-nums}
+#again{width:100%;height:84px;font-size:38px;background:var(--sign)}
+#again:disabled{opacity:.55;cursor:default}
+#share{width:100%;height:48px;font-size:18px;background:#fff;margin-top:14px;border-width:2px}
+#shareText{display:none;width:100%;margin-top:8px;padding:8px;font:13px/1.5 "Noto Sans KR",sans-serif;border:1px solid var(--line);border-radius:8px;resize:none;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+@media (max-height:720px){
+  #close,#open{height:88px}
+  #rScore{font-size:64px}
+  #again{height:72px}
+}
+@media (prefers-reduced-motion:reduce){
+  .flash-good,.flash-bad{animation:none}
+  .pop{animation:fade .8s forwards}
+  @keyframes fade{70%{opacity:1}100%{opacity:0}}
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <header><h1 class="title">닫힘 버튼</h1><div class="rounds" id="rounds"></div></header>
+  <div class="hud">
+    <div><span>남은 시간</span><div class="num" id="time">30.0</div></div>
+    <div><span>점수</span><div class="num" id="score">0</div></div>
+    <div><span>최고 기록</span><div class="num" id="best">0</div></div>
+  </div>
+  <div class="dex" id="dex" aria-label="이웃 도감"></div>
+
+  <div class="scene" id="scene">
+    <div class="panel"><span aria-hidden="true">▼</span><div class="num" id="floor">30층</div></div>
+    <div class="opening">
+      <div class="far"></div><div class="hall"></div>
+      <div class="person" id="person"></div>
+      <div class="door l" id="doorL"></div><div class="door r" id="doorR"></div>
+    </div>
+    <div class="bubble" id="bubble" role="status"></div>
+    <div class="guide" id="guide">
+      <strong>닫힘 연타하면 출발!</strong>
+      뛰어오는 이웃은 <b>열림</b> +3<br>
+      오다 마는 사람에게 열면 -1초
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="gauge-label"><span>연타 게이지 가득 차면 +2</span><span id="streak"></span></div>
+    <div class="gauge"><i id="gauge"></i></div>
+    <div class="buttons">
+      <button type="button" class="btn" id="open">열림</button>
+      <button type="button" class="btn" id="close">닫힘</button>
+    </div>
+  </div>
+
+  <div class="result" id="result" role="dialog" aria-labelledby="rGap">
+    <div class="card">
+      <div class="small" id="rRound"></div>
+      <div class="big" id="rScore">0</div>
+      <div class="big" id="rGap"></div>
+      <div id="rNear"></div>
+      <div class="stats">
+        <div>칭호<b id="rTitle"></b></div>
+        <div>태운 이웃<b id="rRide"></b></div>
+        <div>최고 기록<b id="rBest"></b></div>
+      </div>
+      <button type="button" class="btn" id="again">한 판 더</button>
+      <button type="button" id="share">결과 복사</button>
+      <textarea id="shareText" rows="4" readonly aria-label="결과 글"></textarea>
+    </div>
+  </div>
+</main>
+
+<script>
+"use strict";
+const LIMIT = 30;       // 한 판 시간(초)
+const STEP = 0.16;      // 닫힘 한 번에 닫히는 정도
+const GRACE = 0.3;      // 이웃이 나타난 직후 눌러도 봐주는 시간
+const LATE = 0.75;      // 이 뒤에 태우면 아슬아슬 보너스
+
+// 이웃 그림 (viewBox 100x160)
+function body(x, color, scale) {
+  return '<g transform="translate(' + x + ' ' + (160 - 160 * scale) + ') scale(' + scale + ')" stroke="#12203A" stroke-width="3">' +
+    '<path d="M36 108L30 156H44L50 118L56 156H70L64 108Z" fill="#12203A"/>' +
+    '<path d="M28 58Q50 44 72 58L68 112H32Z" fill="' + color + '"/>' +
+    '<circle cx="50" cy="30" r="19" fill="#F1C7A3"/>' +
+    '<path d="M31 28Q34 6 54 11Q70 14 69 29Q52 19 31 28Z" fill="#12203A"/></g>';
+}
+const PEOPLE = [
+  { name: "직장인", lines: ["잠깐만요!", "지각이에요!"],
+    art: body(0, "#3D5A8A", 1) + '<path d="M50 58L45 66L50 92L55 66Z" fill="#C8372D"/><rect x="66" y="96" width="28" height="22" rx="3" fill="#7A4B2A" stroke="#12203A" stroke-width="3"/>' },
+  { name: "배달", lines: ["배달이요!", "잠깐만요!"],
+    art: body(0, "#12805C", 1) + '<path d="M29 24Q32 3 52 6Q70 8 71 24Z" fill="#FFC928" stroke="#12203A" stroke-width="3"/><rect x="22" y="72" width="56" height="38" fill="#C79A62" stroke="#12203A" stroke-width="3"/><path d="M50 72V110" stroke="#F2A900" stroke-width="7"/>' },
+  { name: "산책", lines: ["잠깐만요!", "뽀삐야, 뛰어!"],
+    art: body(-12, "#F2A900", 1) + '<path d="M54 90Q70 96 76 126" fill="none" stroke="#C8372D" stroke-width="3"/><g stroke="#12203A" stroke-width="3" fill="#fff"><path d="M66 140V156M90 140V156"/><ellipse cx="78" cy="138" rx="18" ry="11"/><circle cx="70" cy="123" r="11"/><path d="M62 118L60 104L71 113Z"/></g><circle cx="67" cy="122" r="2.5" fill="#12203A"/>' },
+  { name: "캐리어", lines: ["공항 가요!", "잠깐만요!"],
+    art: body(-10, "#C8372D", 1) + '<path d="M72 96V80H86V96" fill="none" stroke="#12203A" stroke-width="4"/><rect x="62" y="96" width="34" height="54" rx="6" fill="#4BA3C7" stroke="#12203A" stroke-width="3"/><circle cx="69" cy="155" r="4" fill="#12203A"/><circle cx="89" cy="155" r="4" fill="#12203A"/>' },
+  { name: "모녀", lines: ["유치원 늦어요!", "같이 가요!"],
+    art: body(-16, "#D9608C", 1) + body(34, "#FFC928", 0.64) },
+  { name: "어르신", lines: ["아이고, 같이 가!", "잠깐만~"],
+    art: body(-6, "#7C8B6F", 0.95) + '<path d="M31 24Q35 5 52 9Q68 12 67 26Q50 16 31 24Z" transform="translate(-4 7)" fill="#D8DCE4" stroke="#12203A" stroke-width="3"/><path d="M80 156V96Q80 86 70 90" fill="none" stroke="#7A4B2A" stroke-width="6"/>' }
+];
+
+const $ = id => document.getElementById(id);
+function load(key, fallback) {
+  try { const v = JSON.parse(localStorage.getItem(key)); return v === null ? fallback : v; }
+  catch (e) { return fallback; }
+}
+function save(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+}
+
+let best = Number(load("elev.best", 0)) || 0;
+let rounds = Number(load("elev.rounds", 0)) || 0;
+let dex = load("elev.dex", []);
+if (!Array.isArray(dex)) dex = [];
+let g;                 // 이번 판 상태
+let lastShare = "";
+
+function reset() {
+  g = { state: "ready", time: LIMIT, score: 0, floor: 30, door: 0, shown: 0, travel: 0, hold: 0,
+        gauge: 0, wait: 2, count: 0, rides: 0, streak: 0, n: null };
+  $("result").classList.remove("show");
+  $("guide").style.display = "";
+  $("shareText").style.display = "none";
+  $("share").textContent = "결과 복사";
+  $("person").style.display = "none";
+  $("bubble").style.display = "none";
+  $("streak").textContent = "";
+  $("floor").textContent = "30층";
+  drawDex();
+  drawHud();
+}
+
+function drawDex() {
+  $("dex").innerHTML = PEOPLE.map((p, i) => '<b class="' + (dex.includes(i) ? "on" : "") + '">' + p.name + "</b>").join("");
+}
+function drawHud() {
+  $("time").textContent = Math.max(0, g.time).toFixed(1);
+  $("time").classList.toggle("low", g.time <= 5);
+  $("score").textContent = g.score;
+  $("best").textContent = Math.max(best, g.score);
+  $("rounds").textContent = (g.state === "over" ? rounds : rounds + 1) + "번째 판";
+}
+
+function pop(text, bad) {
+  const el = document.createElement("div");
+  el.className = "pop" + (bad ? " bad" : "");
+  el.textContent = text;
+  $("scene").appendChild(el);
+  setTimeout(() => el.remove(), 800);
+}
+function flash(cls) {
+  const s = $("scene");
+  s.classList.remove("flash-good", "flash-bad");
+  void s.offsetWidth; // 애니메이션 다시 시작
+  s.classList.add(cls);
+}
+function say(text, bad) {
+  const b = $("bubble");
+  b.textContent = text;
+  b.className = "bubble" + (bad ? " bad" : "");
+  b.style.display = "block";
+}
+function addScore(v) {
+  g.score = Math.max(0, g.score + v);
+}
+
+function spawn() {
+  const k = 1 - g.time / LIMIT; // 0 → 1, 갈수록 빨라짐
+  g.count++;
+  // 첫 손님은 타는 사람, 두 번째는 오다 마는 사람으로 규칙을 보여 준다
+  const real = g.count === 1 ? true : g.count === 2 ? false : Math.random() < 0.62;
+  // 도감에 없는 이웃이 조금 더 자주 나온다
+  let type = Math.floor(Math.random() * PEOPLE.length);
+  if (dex.includes(type)) type = Math.floor(Math.random() * PEOPLE.length);
+  g.n = { type, real, phase: "run", age: 0, t: 0, p: 0,
+          dur: 1.9 - 0.8 * k, stopAt: 0.48 + Math.random() * 0.2 };
+  const p = PEOPLE[type];
+  $("person").innerHTML = '<svg viewBox="0 0 100 160" aria-hidden="true">' + p.art + "</svg>";
+  $("person").style.display = "block";
+  say(p.lines[Math.floor(Math.random() * p.lines.length)]);
+}
+function removeNeighbor() {
+  g.n = null;
+  $("person").style.display = "none";
+  $("bubble").style.display = "none";
+  const k = 1 - g.time / LIMIT;
+  g.wait = 2.4 - 2 * k + Math.random() * 0.8;
+}
+function setPhase(phase) {
+  g.n.phase = phase;
+  g.n.t = 0;
+}
+
+function pressClose() {
+  if (g.state === "over") return;
+  if (g.state === "ready") {
+    g.state = "play";
+    $("guide").style.display = "none";
+  }
+  if (g.travel > 0 || g.hold > 0) return;
+  const n = g.n;
+  if (n && n.phase === "board") return;
+  if (n && n.phase === "run") {
+    if (n.age < GRACE) {
+      g.door = Math.min(0.6, g.door + STEP);
+      return;
+    }
+    if (n.real) {
+      addScore(-2);
+      g.streak = 0;
+      $("streak").textContent = "";
+      setPhase("sad");
+      say("문 닫지 마세요…", true);
+      pop("-2", true);
+      flash("flash-bad");
+      return;
+    }
+  }
+  g.door += STEP;
+  g.gauge += 0.08;
+  if (g.gauge >= 1) {
+    g.gauge = 0;
+    addScore(2);
+    pop("속도 보너스 +2");
+    flash("flash-good");
+  }
+  if (g.door >= 1) arrive();
+}
+
+// 문이 다 닫히면 한 층 내려간다
+function arrive() {
+  g.door = 1;
+  g.travel = 0.42;
+  addScore(1);
+  g.floor = g.floor > 1 ? g.floor - 1 : 30;
+  $("floor").textContent = g.floor + "층";
+  if (g.n) removeNeighbor();
+  pop("+1");
+}
+
+function pressOpen() {
+  if (g.state !== "play" || g.travel > 0) return;
+  const n = g.n;
+  if (n && n.phase === "run" && n.real) {
+    const late = n.p >= LATE;
+    g.streak++;
+    g.rides++;
+    const gain = 3 + (late ? 1 : 0) + (g.streak >= 3 ? 1 : 0);
+    addScore(gain);
+    g.door = 0;
+    setPhase("board");
+    const isNew = !dex.includes(n.type);
+    if (isNew) {
+      dex.push(n.type);
+      save("elev.dex", dex);
+      drawDex();
+    }
+    say(isNew ? "감사합니다! 도감 등록" : "감사합니다!");
+    pop((late ? "아슬아슬! +" : "+") + gain);
+    $("streak").textContent = g.streak >= 2 ? g.streak + "연속 태움" + (g.streak >= 3 ? " +1" : "") : "";
+    flash("flash-good");
+  } else if (n && (n.phase === "run" || n.phase === "stop")) {
+    g.time -= 1;
+    g.door = 0;
+    g.hold = 0.6;
+    g.gauge = 0;
+    g.streak = 0;
+    $("streak").textContent = "";
+    setPhase("leave");
+    say("저 안 타는데요?", true);
+    pop("-1초", true);
+    flash("flash-bad");
+  } else {
+    g.door = Math.max(0, g.door - 0.3); // 아무도 없는데 열면 손해
+  }
+}
+
+function moveNeighbor(dt) {
+  const n = g.n;
+  n.age += dt;
+  n.t += dt;
+  if (n.phase === "run") {
+    n.p = Math.min(1, n.p + dt / n.dur);
+    if (!n.real && n.p >= n.stopAt) {
+      setPhase("stop");
+      say("아, 두고 온 게…");
+    } else if (n.p >= 1) {
+      g.streak = 0;
+      $("streak").textContent = "";
+      setPhase("sad");
+      say("아… 놓쳤다", true);
+      pop("놓쳤어요", true);
+    }
+  } else if (n.phase === "stop" && n.t > 0.45) {
+    setPhase("leave");
+  } else if (((n.phase === "leave" || n.phase === "sad") && n.t > 0.7) || (n.phase === "board" && n.t > 0.35)) {
+    removeNeighbor();
+  }
+}
+
+function drawNeighbor() {
+  const n = g.n;
+  if (!n) return;
+  let scale = 0.34 + 0.66 * n.p;
+  let x = 0;
+  let opacity = 1;
+  const lift = (1 - n.p) * 32; // 멀수록 위쪽
+  const bob = n.phase === "run" ? Math.abs(Math.sin(n.age * 14)) * 7 : 0;
+  if (n.phase === "leave") { x = n.t * 260; opacity = 1 - n.t / 0.7; }
+  if (n.phase === "sad") opacity = 1 - n.t / 0.7;
+  if (n.phase === "board") { scale += n.t * 1.6; opacity = 1 - n.t / 0.35; }
+  const el = $("person");
+  el.style.bottom = lift + "%";
+  el.style.opacity = Math.max(0, opacity);
+  el.style.transform = "translate(calc(-50% + " + x + "%), " + -bob + "px) scale(" + scale + ")";
+}
+
+function update(dt) {
+  if (g.state !== "play") return;
+  g.time -= dt;
+  if (g.time <= 0) { finish(); return; }
+  g.gauge = Math.max(0, g.gauge - 0.3 * dt);
+  g.hold = Math.max(0, g.hold - dt);
+  if (g.travel > 0) {
+    g.travel -= dt;
+    if (g.travel <= 0) { g.travel = 0; g.door = 0; }
+    return;
+  }
+  g.door = Math.max(0, g.door - 0.12 * dt);
+  if (g.n) {
+    moveNeighbor(dt);
+  } else {
+    g.wait -= dt;
+    // 문이 열려 있을 때만 나타나야 보인다
+    if (g.wait <= 0 && g.hold <= 0 && g.door <= 0.35) spawn();
+  }
+}
+
+function titleOf(s) {
+  return s >= 30 ? "관리소장" : s >= 20 ? "동대표" : s >= 10 ? "부녀회 신뢰" : "신입 입주민";
+}
+
+function finish() {
+  const leftDoor = g.door;
+  const coming = g.n && g.n.phase === "run";
+  const traveling = g.travel > 0;
+  g.state = "over";
+  g.time = 0;
+  rounds++;
+  save("elev.rounds", rounds);
+  const prev = best;
+  if (g.score > best) { best = g.score; save("elev.best", best); }
+
+  let gap, win = false;
+  if (g.score > prev) { gap = prev > 0 ? "신기록! " + (g.score - prev) + "점 더" : "첫 기록!"; win = true; }
+  else if (prev === 0) gap = "10점까지 " + (10 - g.score) + "점!";
+  else if (g.score === prev) gap = "타이! 딱 1점 모자라요";
+  else gap = "최고까지 " + (prev - g.score) + "점!";
+
+  let near = "";
+  const next = [10, 20, 30].find(v => v > g.score);
+  if (!traveling && leftDoor >= 0.5) near = "닫힘 " + Math.ceil((1 - leftDoor) / STEP) + "번만 더 눌렀으면 +1점";
+  else if (coming) near = "이웃이 뛰어오는 중에 시간 끝!";
+  else if (next) near = titleOf(next) + "까지 " + (next - g.score) + "점";
+
+  $("rRound").textContent = rounds + "번째 판 · 이웃 도감 " + dex.length + "/" + PEOPLE.length;
+  $("rScore").textContent = g.score + "점";
+  $("rGap").textContent = gap;
+  $("rGap").className = "big" + (win ? " win" : "");
+  $("rNear").textContent = near;
+  $("rTitle").textContent = titleOf(g.score);
+  $("rRide").textContent = g.rides + "명";
+  $("rBest").textContent = best + "점";
+  lastShare = "닫힘 버튼 " + g.score + "점 (" + titleOf(g.score) + ")\n태운 이웃 " + g.rides + "명 · 도감 " +
+    dex.length + "/" + PEOPLE.length + "\n이 기록 넘을 수 있어요?" +
+    (location.protocol.startsWith("http") ? "\n" + location.href : "");
+  $("bubble").style.display = "none";
+  drawHud();
+  $("result").classList.add("show");
+  $("result").scrollTop = 0;
+  // 연타하던 손가락이 바로 눌러 버리지 않게 잠깐 잠근다
+  const again = $("again");
+  again.disabled = true;
+  setTimeout(() => { again.disabled = false; again.focus({ preventScroll: true }); }, 700);
+}
+
+// 누르는 순간 반응 (키보드는 click 의 detail 이 0)
+function bindPress(id, action) {
+  const el = $(id);
+  let timer;
+  function press() {
+    el.classList.add("down");
+    clearTimeout(timer);
+    timer = setTimeout(() => el.classList.remove("down"), 70);
+    action();
+    drawHud();
+  }
+  el.addEventListener("pointerdown", e => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    press();
+  });
+  el.addEventListener("click", e => { if (e.detail === 0) press(); });
+  el.addEventListener("keydown", e => { if (e.repeat) e.preventDefault(); });
+}
+bindPress("close", pressClose);
+bindPress("open", pressOpen);
+document.addEventListener("contextmenu", e => { if (e.target.id !== "shareText") e.preventDefault(); });
+
+$("again").addEventListener("click", reset);
+
+function showShareText() {
+  const box = $("shareText");
+  box.value = lastShare;
+  box.style.display = "block";
+  box.focus();
+  box.select();
+  $("share").textContent = "아래 글을 길게 눌러 복사하세요";
+}
+$("share").addEventListener("click", () => {
+  try {
+    navigator.clipboard.writeText(lastShare).then(() => { $("share").textContent = "복사했어요"; }, showShareText);
+  } catch (e) {
+    showShareText();
+  }
+});
+
+let last = null;
+function frame(now) {
+  const dt = last === null ? 0 : Math.min(0.05, (now - last) / 1000);
+  last = now;
+  update(dt);
+  g.shown += (g.door - g.shown) * Math.min(1, dt * 24);
+  const off = (1 - g.shown) * 96; // 다 열려도 문 끝이 살짝 보이게
+  $("doorL").style.transform = "translateX(" + -off + "%)";
+  $("doorR").style.transform = "translateX(" + off + "%)";
+  $("gauge").style.transform = "scaleX(" + g.gauge + ")";
+  if (g.state === "play") {
+    drawNeighbor();
+    drawHud();
+  }
+  requestAnimationFrame(frame);
+}
+
+reset();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

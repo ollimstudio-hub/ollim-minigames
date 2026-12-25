@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이 집 얼마게 · 연속</title>
+<meta name="claude:search" content="집 그림과 평수, 층, 준공 연수를 보고 12초 안에 가격을 맞히는 모바일 연속 맞히기 게임이다. 슬라이더와 억·천만 단추로 값을 정해 정답의 ±20% 안이면 통과하고, 하트 3개를 모두 잃으면 끝난다. 노란 부동산 간판 모양이며 부동산 시세 퀴즈, 가격 맞히기, 업다운 게임과 비슷하다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sign:#FFC928; --sign-deep:#F2A900; --ink:#12203A; --paper:#F5F6F8;
+  --mute:#5C6679; --line:#D8DCE4; --good:#12805C; --bad:#C8372D;
+  --f-display:"Black Han Sans","Noto Sans KR",sans-serif;
+  --f-body:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{height:100%}
+body{min-height:100%;background:var(--ink);color:var(--ink);font-family:var(--f-body);-webkit-font-smoothing:antialiased;display:flex;justify-content:center}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.app{width:100%;max-width:460px;min-height:100vh;min-height:100dvh;background:var(--paper);display:flex;flex-direction:column;overflow-x:hidden}
+.scr{display:none;flex:1;flex-direction:column}
+.scr.on{display:flex}
+.num{font-variant-numeric:tabular-nums}
+.btn{display:block;width:100%;min-height:56px;background:var(--ink);color:var(--sign);font-family:var(--f-display);font-size:28px;padding:12px;border-radius:14px;box-shadow:0 5px 0 #000;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #000}
+.btn.yellow{background:var(--sign);color:var(--ink);box-shadow:0 5px 0 var(--sign-deep)}
+.btn.yellow:active{box-shadow:0 1px 0 var(--sign-deep)}
+.btn.alt{background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:0 5px 0 var(--line);font-size:20px}
+.btn.alt:active{box-shadow:0 1px 0 var(--line)}
+
+/* 하트 */
+.hearts{display:flex;gap:5px}
+.hearts svg{width:28px;height:26px;fill:var(--bad)}
+.hearts svg.off{fill:#8490A8;opacity:.45}
+
+/* 시작 */
+.hero{background:var(--sign);padding:24px 20px 0;overflow:hidden}
+.hero h1{font-family:var(--f-display);font-weight:400;font-size:clamp(56px,18vw,80px);line-height:1}
+.hero h1 em{font-style:normal;display:inline-block;background:var(--ink);color:var(--sign);padding:0 .12em;transform:rotate(-2deg)}
+.hero p{font-weight:900;font-size:17px;margin:12px 0 4px;line-height:1.45}
+.hero svg{display:block;width:calc(100% + 40px);margin:0 -20px;height:clamp(130px,24vh,200px)}
+.start-body{padding:18px 20px 20px;display:flex;flex-direction:column;align-items:center;gap:14px;flex:1}
+.start-body .hearts svg{width:40px;height:37px}
+.best{font-size:15px;color:var(--mute);font-weight:700}
+.best b{color:var(--ink);font-size:18px;margin-left:6px}
+.note{font-size:13px;color:var(--mute);margin-top:auto;text-align:center}
+
+/* 문제 */
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:8px 14px;background:var(--ink);color:#fff;min-height:52px}
+.streak{font-family:var(--f-display);font-size:30px;color:var(--sign);line-height:1;text-align:center}
+.streak small{font-size:14px;margin-left:3px;color:#fff}
+.top .hi{text-align:right;font-size:13px;font-weight:700}
+.timer{height:10px;background:#3A4966}
+.timer i{display:block;height:100%;width:100%;background:var(--sign)}
+.timer.low i{background:var(--bad)}
+.card-art{display:block;width:100%;height:clamp(110px,23vh,220px);background:#CBE7F6;overflow:hidden}
+.where{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px 6px}
+.where h2{font-family:var(--f-display);font-weight:400;font-size:26px;line-height:1.15}
+.kind{background:var(--sign);font-weight:900;font-size:13px;padding:4px 9px;border-radius:4px;white-space:nowrap}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 16px}
+.chip{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 2px;text-align:center}
+.chip small{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.chip b{display:block;font-size:15px;font-weight:900;white-space:nowrap}
+.guess{margin-top:auto;padding:8px 16px 16px;display:flex;flex-direction:column;gap:7px}
+.ask{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);font-weight:700}
+.ask b{color:var(--ink)}
+.bignum{font-family:var(--f-display);font-size:clamp(36px,11vw,48px);line-height:1.05;white-space:nowrap}
+.sub{font-size:13px;color:var(--mute);font-weight:500;margin-top:-6px;min-height:1.5em}
+.sub.hinted{color:var(--ink);font-weight:900;background:var(--sign);border-radius:4px;padding:0 6px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--sign) var(--p,50%),var(--line) var(--p,50%))}
+input[type=range]::-moz-range-track{height:12px;border-radius:6px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:12px;border-radius:6px;background:var(--sign)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:40px;margin-top:-14px;border-radius:50%;background:var(--ink);border:5px solid var(--sign);box-shadow:0 3px 0 rgba(0,0,0,.3)}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--ink);border:5px solid var(--sign)}
+.fine{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.fine button{min-height:48px;background:#fff;border:2px solid var(--ink);border-radius:10px;font-size:14px;font-weight:900;box-shadow:0 3px 0 var(--ink);white-space:nowrap}
+.fine button:active{transform:translateY(3px);box-shadow:none;background:var(--sign)}
+.acts{display:grid;grid-template-columns:96px 1fr;gap:8px;margin-top:2px}
+.acts .btn.alt{font-size:19px;padding:4px}
+.btn:disabled{opacity:.4;cursor:default}
+
+/* 판정 */
+.judge{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:460px;display:none;flex-direction:column;justify-content:center;gap:14px;padding:20px 16px;text-align:center;color:#fff;background:var(--good);z-index:5;overflow-y:auto;cursor:pointer}
+.judge.on{display:flex}
+.judge.fail{background:var(--bad)}
+.judge.perfect{background:var(--sign);color:var(--ink)}
+.verdict{font-family:var(--f-display);font-size:clamp(52px,17vw,80px);line-height:1.05}
+.gap{font-weight:900;font-size:20px;line-height:1.4}
+.answer{background:#fff;color:var(--ink);border-radius:14px;padding:14px}
+.answer small{display:block;font-size:13px;font-weight:700;color:var(--mute)}
+.answer b{display:block;font-family:var(--f-display);font-weight:400;font-size:clamp(34px,11vw,46px);line-height:1.15}
+.answer span{display:block;font-size:15px;font-weight:700;margin-top:4px}
+.judge .hearts{justify-content:center;background:#fff;border-radius:999px;padding:8px 18px;align-self:center}
+
+/* 결과 */
+.endhero{background:var(--ink);color:#fff;padding:20px 20px 16px;text-align:center}
+.endhero small{font-size:13px;font-weight:700;color:var(--sign)}
+.total{font-family:var(--f-display);font-size:clamp(72px,23vw,100px);line-height:1;color:var(--sign)}
+.total span{font-size:.3em;color:#fff;margin-left:6px}
+.near{font-family:var(--f-display);font-size:clamp(28px,9vw,38px);line-height:1.2}
+.rank{display:inline-block;background:var(--sign);color:var(--ink);font-family:var(--f-display);font-size:22px;padding:4px 14px;border-radius:6px;transform:rotate(-2deg);margin-top:8px}
+.res{padding:16px 16px 24px;display:flex;flex-direction:column;gap:14px}
+.miss{background:#fff;border:2px solid var(--bad);border-radius:12px;padding:12px 14px}
+.miss small{display:block;font-size:13px;font-weight:900;color:var(--bad)}
+.miss b{display:block;font-size:17px;font-weight:900}
+.miss strong{display:block;font-family:var(--f-display);font-weight:400;font-size:28px;line-height:1.2}
+.miss span{display:block;font-size:14px;color:var(--mute);font-weight:500}
+.share{display:none;white-space:pre-wrap;background:#fff;border:1px dashed var(--mute);border-radius:10px;padding:12px;font-size:14px;line-height:1.6;user-select:text;-webkit-user-select:text}
+.share.on{display:block}
+.toast{font-size:13px;color:var(--good);font-weight:700;text-align:center;min-height:1.4em}
+.meta{font-size:13px;color:var(--mute);text-align:center;font-weight:500}
+
+@media (prefers-reduced-motion:no-preference){
+  .judge.on .verdict{animation:pop .35s cubic-bezier(.2,1.7,.4,1) both}
+  .judge.on.fail .answer{animation:shake .4s .1s}
+  .streak.bump{animation:bump .4s}
+  .rank{animation:pop .5s .2s cubic-bezier(.2,1.6,.4,1) both}
+  .timer.low i{animation:blink .5s infinite alternate}
+  @keyframes pop{from{scale:.4;opacity:0}to{scale:1;opacity:1}}
+  @keyframes shake{25%{translate:-10px 0}50%{translate:8px 0}75%{translate:-4px 0}}
+  @keyframes bump{40%{scale:1.6}}
+  @keyframes blink{to{opacity:.35}}
+}
+</style>
+</head>
+<body>
+<main class="app">
+
+  <section class="scr on" id="s-start" aria-label="시작">
+    <div class="hero">
+      <h1>이 집<br><em>얼마게?</em></h1>
+      <p>±20% 안이면 통과, ±5% 안이면 +2.<br>하트 3개로 몇 연속까지?</p>
+      <svg id="art-start" viewBox="0 0 400 190" preserveAspectRatio="xMidYMax meet" role="img" aria-label="아파트 단지 그림"></svg>
+    </div>
+    <div class="start-body">
+      <div class="hearts" id="hearts-start"></div>
+      <button class="btn" id="go">시작</button>
+      <div class="best">최고 기록<b class="num" id="best"></b></div>
+      <p class="note">예시 자료예요. 실제 실거래가가 아니에요.</p>
+    </div>
+  </section>
+
+  <section class="scr" id="s-round" aria-label="문제">
+    <div class="top">
+      <div class="hearts" id="hearts" role="img"></div>
+      <div class="streak num" id="streak"></div>
+      <div class="hi num" id="hi"></div>
+    </div>
+    <div class="timer" id="timer"><i id="tbar"></i></div>
+    <svg class="card-art" id="art" viewBox="0 0 400 230" preserveAspectRatio="xMidYMax meet" role="img"></svg>
+    <div class="where"><h2 id="where"></h2><span class="kind" id="kind"></span></div>
+    <div class="chips" id="chips"></div>
+    <div class="guess">
+      <div class="ask"><span id="ask"></span><span id="rule"></span></div>
+      <div class="bignum num" id="big"></div>
+      <div class="sub num" id="sub"></div>
+      <input type="range" id="sl" min="0" max="1000" value="500" aria-label="가격 고르기">
+      <div class="fine num" id="fine"></div>
+      <div class="acts">
+        <button class="btn alt" id="hint">힌트</button>
+        <button class="btn" id="ok">정하기</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="scr" id="s-end" aria-label="결과">
+    <div class="endhero">
+      <small id="plays"></small>
+      <div class="total num"><span id="tot"></span><span>연속</span></div>
+      <div class="near num" id="near"></div>
+      <div class="rank" id="rank"></div>
+    </div>
+    <div class="res">
+      <button class="btn yellow" id="again">한 판 더</button>
+      <div class="miss num" id="miss"></div>
+      <button class="btn alt" id="copy">결과 복사</button>
+      <div class="share" id="share"></div>
+      <div class="toast" id="toast" role="status"></div>
+      <div class="meta num" id="meta"></div>
+    </div>
+  </section>
+
+  <div class="judge" id="judge" role="status">
+    <div class="verdict" id="verdict"></div>
+    <div class="gap num" id="gap"></div>
+    <div class="answer num">
+      <small>정답</small><b id="ans"></b><span id="mine"></span>
+    </div>
+    <div class="hearts" id="hearts-judge"></div>
+    <button class="btn" id="next">다음 집</button>
+  </div>
+</main>
+
+<script>
+/* ===== 자료: 예시. price 단위 = 만원 ===== */
+const HOMES=[
+ {gu:"서울 마포구",type:"apt",deal:"매매",area:59,py:25,floor:12,total:20,age:9,walk:6,price:140000},
+ {gu:"서울 노원구",type:"apt",deal:"매매",area:84,py:34,floor:7,total:15,age:28,walk:9,price:76000},
+ {gu:"경기 성남 분당구",type:"apt",deal:"매매",area:84,py:34,floor:15,total:25,age:31,walk:8,price:150000},
+ {gu:"부산 해운대구",type:"apt",deal:"매매",area:84,py:34,floor:22,total:38,age:5,walk:4,price:118000},
+ {gu:"서울 관악구",type:"villa",deal:"전세",area:23,py:7,floor:3,total:5,age:12,walk:7,price:17000},
+ {gu:"제주 제주시",type:"house",deal:"매매",area:99,py:30,floor:1,total:2,age:18,walk:0,price:52000},
+ {gu:"서울 성동구",type:"office",deal:"매매",area:33,py:10,floor:14,total:22,age:4,walk:3,price:55000},
+ {gu:"대구 수성구",type:"apt",deal:"매매",area:84,py:34,floor:11,total:25,age:12,walk:5,price:98000},
+ {gu:"경기 수원 영통구",type:"apt",deal:"전세",area:59,py:25,floor:4,total:15,age:21,walk:10,price:38000},
+ {gu:"서울 강남구",type:"apt",deal:"매매",area:84,py:34,floor:9,total:14,age:38,walk:4,price:270000},
+ {gu:"서울 송파구",type:"apt",deal:"매매",area:84,py:34,floor:18,total:35,age:8,walk:6,price:235000},
+ {gu:"경기 화성 동탄",type:"apt",deal:"매매",area:84,py:34,floor:16,total:30,age:7,walk:5,price:78000},
+ {gu:"광주 북구",type:"apt",deal:"매매",area:84,py:34,floor:12,total:25,age:15,walk:8,price:41000},
+ {gu:"대전 유성구",type:"apt",deal:"매매",area:84,py:34,floor:10,total:20,age:8,walk:6,price:72000},
+ {gu:"서울 강서구",type:"villa",deal:"매매",area:52,py:16,floor:2,total:4,age:20,walk:5,price:48000},
+ {gu:"서울 용산구",type:"office",deal:"매매",area:28,py:8,floor:8,total:15,age:6,walk:4,price:62000},
+ {gu:"인천 연수구 송도",type:"apt",deal:"매매",area:84,py:34,floor:20,total:32,age:9,walk:5,price:93000}
+];
+/* 힌트의 '동네 평당 평균'은 그 집 평당가에서 이 비율만큼 벗어난 값 */
+const AVG=[0.93,1.08,0.92,0.90,1.09,1.11,0.91,0.92,1.07,1.10,0.91,1.08,1.09,0.92,1.10,0.93,1.07];
+/* 첫 바퀴는 쉬운 집 → 까다로운 집 순서 */
+const TIERS=[[1,2,7,11,12,13,16],[0,3,9,10],[4,5,6,8,14,15]];
+const RANGE={"매매":[5000,400000],"전세":[2000,150000]};
+const STEPS={"매매":[-10000,-1000,1000,10000],"전세":[-1000,-100,100,1000]};
+const STEP_NAME={100:"1백만",1000:"1천만",10000:"1억"};
+const KIND={apt:"아파트",villa:"빌라",house:"단독주택",office:"오피스텔"};
+const LIMIT=12000;
+const $=id=>document.getElementById(id);
+
+/* ===== 표시 ===== */
+function won(m){ // m = 만원
+  m=Math.round(m);
+  if(m<10000) return m.toLocaleString("ko-KR")+"만원";
+  const e=Math.floor(m/10000), r=m%10000;
+  return e+"억"+(r?" "+r.toLocaleString("ko-KR")+"만원":"원");
+}
+function snap(m){ return m<10000?Math.round(m/100)*100: m<100000?Math.round(m/500)*500: Math.round(m/1000)*1000; }
+function toPrice(h,v){ const [a,b]=RANGE[h.deal]; return snap(Math.exp(Math.log(a)+(v/1000)*(Math.log(b)-Math.log(a)))); }
+function toPos(h,p){ const [a,b]=RANGE[h.deal]; return Math.max(0,Math.min(1,(Math.log(p)-Math.log(a))/(Math.log(b)-Math.log(a)))); }
+const pct1=x=>(Math.round(x*10)/10).toFixed(1);
+
+/* ===== 일러스트 ===== */
+function rnd(seed){ let s=seed*9301+49297; return ()=>{ s=(s*9301+49297)%233280; return s/233280; }; }
+const SKY=["#CBE7F6","#D7ECF7","#F8E3B8","#CFE9E4"];
+function art(h,seed,W,H){
+  const r=rnd(seed+3), sky=SKY[seed%SKY.length], gy=H-34;
+  const body=["#F1ECE2","#E4E8EE","#EBD9C8","#DDE7DF"][Math.floor(r()*4)];
+  const body2=["#CBBFAF","#B9C3D3","#D2B49B","#B5C9BB"][Math.floor(r()*4)];
+  let g=`<rect x="-300" width="${W+600}" height="${H}" fill="${sky}"/>`;
+  g+=`<circle cx="${60+r()*60}" cy="${36+r()*20}" r="20" fill="#FFF3C4"/>`;
+  g+=`<g fill="#fff" opacity=".85"><ellipse cx="${250+r()*70}" cy="${34+r()*20}" rx="34" ry="10"/><ellipse cx="${280+r()*70}" cy="${44+r()*16}" rx="22" ry="8"/></g>`;
+  // 먼 동네
+  let x=0; g+=`<g fill="${body2}" opacity=".45">`;
+  while(x<W){ const w=26+r()*30, hh=36+r()*70; g+=`<rect x="${x}" y="${gy-hh}" width="${w}" height="${hh}"/>`; x+=w+4; }
+  g+=`</g>`;
+  g+=`<rect x="-300" y="${gy}" width="${W+600}" height="${H-gy}" fill="#7DA678"/><rect x="-300" y="${gy+14}" width="${W+600}" height="${H-gy-14}" fill="#6B8F67"/>`;
+  const hi=h.floor, tot=h.total;
+  const win=(x0,y0,cols,rows,cw,rh,ww,wh,mark)=>{
+    let s="";
+    for(let i=0;i<rows;i++)for(let c=0;c<cols;c++){
+      const fl=rows-i, lit=r()>.72, me=mark&&fl===mark.f&&c===mark.c;
+      s+=`<rect x="${x0+c*cw}" y="${y0+i*rh}" width="${ww}" height="${wh}" rx="1.5" fill="${me?"#FFC928":lit?"#FFE9A8":"#8FB2CC"}"${me?` stroke="#12203A" stroke-width="2.2"`:""}/>`;
+    }
+    return s;
+  };
+  if(h.type==="apt"||h.type==="office"){
+    const tower=h.type==="office";
+    const blocks=tower?[{x:W/2-46,w:92,t:tot}]:[{x:W*.12,w:86,t:Math.max(8,Math.round(tot*.8))},{x:W*.37,w:96,t:tot},{x:W*.66,w:78,t:Math.max(8,Math.round(tot*.7))}];
+    const unit=Math.min(7.2,(gy-20)/ (tot+1));
+    blocks.forEach((b,i)=>{
+      const bh=b.t*unit+8, y=gy-bh, main=(i===(tower?0:1));
+      g+=`<rect x="${b.x}" y="${y}" width="${b.w}" height="${bh}" fill="${tower?"#9FB9CF":body}"/>`;
+      g+=`<rect x="${b.x}" y="${y}" width="${b.w}" height="7" fill="${tower?"#12203A":body2}"/>`;
+      g+=`<rect x="${b.x+b.w-9}" y="${y+7}" width="9" height="${bh-7}" fill="#000" opacity=".07"/>`;
+      const cols=tower?4:5, cw=(b.w-14)/cols, ww=cw-5;
+      g+=win(b.x+7,y+11,cols,b.t,cw,unit,ww,Math.max(3.4,unit-3.4), main?{f:Math.min(hi,b.t),c:Math.floor(cols/2)}:null);
+    });
+  }else if(h.type==="villa"){
+    const bw=190,bx=(W-bw)/2,fl=tot,unit=Math.min(30,(gy-28)/fl),bh=unit*fl;
+    g+=`<rect x="${bx}" y="${gy-bh}" width="${bw}" height="${bh}" fill="${body}"/><rect x="${bx-4}" y="${gy-bh-8}" width="${bw+8}" height="8" fill="${body2}"/>`;
+    for(let i=0;i<fl;i++){
+      const y=gy-bh+i*unit+7, f=fl-i;
+      for(let c=0;c<3;c++){
+        const me=f===hi&&c===1;
+        g+=`<rect x="${bx+14+c*58}" y="${y}" width="36" height="${unit-14}" rx="2" fill="${me?"#FFC928":"#8FB2CC"}"${me?` stroke="#12203A" stroke-width="2.4"`:""}/>`;
+        g+=`<rect x="${bx+10+c*58}" y="${y+unit-14}" width="44" height="4" fill="${body2}"/>`;
+      }
+    }
+  }else{
+    const bw=170,bx=(W-bw)/2,bh=78;
+    g+=`<rect x="${bx}" y="${gy-bh}" width="${bw}" height="${bh}" fill="${body}"/>`;
+    g+=`<polygon points="${bx-14},${gy-bh} ${bx+bw/2},${gy-bh-56} ${bx+bw+14},${gy-bh}" fill="#B5543F"/>`;
+    g+=`<rect x="${bx+bw-42}" y="${gy-bh-48}" width="16" height="30" fill="${body2}"/>`;
+    g+=`<rect x="${bx+18}" y="${gy-bh+20}" width="40" height="30" rx="2" fill="#8FB2CC"/><rect x="${bx+bw-58}" y="${gy-bh+20}" width="40" height="30" rx="2" fill="#8FB2CC"/>`;
+    g+=`<rect x="${bx+bw/2-14}" y="${gy-46}" width="28" height="46" rx="3" fill="#12203A"/>`;
+    g+=`<g stroke="#fff" stroke-width="3">`+Array.from({length:12},(_,i)=>bx-24+i*17).filter(x=>x<bx+bw/2-22||x>bx+bw/2+22).map(x=>`<line x1="${x}" y1="${gy-16}" x2="${x}" y2="${gy+8}"/>`).join("")+`</g>`;
+  }
+  // 나무
+  [[W*.04,0.9],[W*.93,1.05],[W*.52+(h.type==="house"?96:112),.8]].forEach(([tx,s])=>{
+    g+=`<rect x="${tx-2}" y="${gy-22*s}" width="4" height="${22*s}" fill="#5A4636"/><circle cx="${tx}" cy="${gy-30*s}" r="${15*s}" fill="#4F8A5B"/>`;
+  });
+  return g;
+}
+
+/* ===== 저장(막혀 있으면 이번 방문 동안만 기억) ===== */
+const mem={};
+function load(k){ try{ const v=localStorage.getItem(k); if(v!==null) return +v||0; }catch(e){} return mem[k]||0; }
+function store(k,v){ mem[k]=v; try{ localStorage.setItem(k,v); }catch(e){} }
+
+/* ===== 상태 ===== */
+let S=null, tick=null, auto=null, shownAt=0;
+const shuffle=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const between=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function show(id){ document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id)); window.scrollTo(0,0); }
+function hearts(el,n){
+  el.innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 22" class="${i<n?"":"off"}" aria-hidden="true"><path d="M12 21.5C5 16 1 12 1 7.2 1 3.8 3.6 1 7 1c2.1 0 3.9 1.1 5 2.9C13.1 2.1 14.9 1 17 1c3.400 0 6 2.8 6 6.2 0 4.800-4 8.800-11 14.300Z"/></svg>`).join("");
+  el.setAttribute("aria-label",`남은 목숨 ${n}개`);
+}
+
+/* 같은 집도 층·준공이 조금씩 달라지고 값도 따라 움직인다 */
+function variant(id){
+  const b=HOMES[id];
+  const floor=b.type==="house"?b.floor:Math.max(1,Math.min(b.total,b.floor+between(-6,6)));
+  const age=Math.max(1,b.age+between(-6,6));
+  const f=Math.max(.92,Math.min(1.08,1+(floor-b.floor)*.001-(age-b.age)*.004));
+  return {...b,id,floor,age,price:Math.round(b.price*f/100)*100};
+}
+
+function newGame(){
+  clearTimeout(auto); clearInterval(tick);
+  S={queue:TIERS.flatMap(t=>shuffle([...t])),lives:3,score:0,combo:0,log:[],hintUsed:false,hinted:false,phase:"round",best:load("ijib-streak-best")};
+  nextHome();
+}
+function nextHome(){
+  clearTimeout(auto); $("judge").classList.remove("on");
+  if(!S.queue.length) S.queue=shuffle([...HOMES.keys()]);
+  const id=S.queue.shift(), h=variant(id);
+  S.h=h; S.hinted=false; S.phase="round"; S.left=LIMIT;
+  hearts($("hearts"),S.lives); paintScore();
+  $("art").innerHTML=art(h,id+1,400,230);
+  $("art").setAttribute("aria-label",`${KIND[h.type]} 그림, ${h.floor}층`);
+  $("where").textContent=h.gu; $("kind").textContent=`${KIND[h.type]} · ${h.deal}`;
+  $("chips").innerHTML=[
+    [`전용 ${h.area}㎡`,`${h.py}${h.type==="apt"?"평형":"평"}`],
+    [`총 ${h.total}층`,`${h.floor}층`],
+    ["준공",`${h.age}년차`],
+    h.walk?["역까지",`${h.walk}분`]:["동네","주택가"]
+  ].map(([a,b])=>`<div class="chip"><small>${a}</small><b>${b}</b></div>`).join("");
+  $("ask").textContent=h.deal==="전세"?"이 집 전세 보증금은?":"이 집 매매가는?";
+  $("fine").innerHTML=STEPS[h.deal].map(d=>`<button data-d="${d}">${d<0?"−":"+"}${STEP_NAME[Math.abs(d)]}</button>`).join("");
+  $("hint").disabled=S.hintUsed; $("hint").textContent=S.hintUsed?"힌트 끝":"힌트";
+  $("rule").innerHTML="<b>±20%</b> 안이면 통과";
+  $("sub").classList.remove("hinted");
+  $("sl").value=500; setPrice(toPrice(h,500),false);
+  show("s-round"); startTimer();
+}
+function paintScore(){
+  $("streak").innerHTML=`${S.score}<small>연속</small>`;
+  $("hi").textContent=`최고 ${Math.max(S.best,S.score)}`;
+}
+function setPrice(p,moveSlider){
+  const h=S.h, [a,b]=RANGE[h.deal];
+  S.price=Math.max(a,Math.min(b,p));
+  if(moveSlider) $("sl").value=Math.round(toPos(h,S.price)*1000);
+  $("sl").style.setProperty("--p",(+$("sl").value/10)+"%");
+  $("sl").setAttribute("aria-valuetext",won(S.price));
+  $("big").textContent=won(S.price);
+  if(!S.hinted) $("sub").textContent=`평당 ${Math.round(S.price/h.py).toLocaleString("ko-KR")}만원`;
+}
+function startTimer(){
+  clearInterval(tick);
+  let last=Date.now(); paintTimer();
+  tick=setInterval(()=>{
+    const now=Date.now(), dt=now-last; last=now;
+    if(document.hidden) return;
+    S.left-=Math.min(dt,250); paintTimer();
+    if(S.left<=0) lock();
+  },50);
+}
+function paintTimer(){
+  $("tbar").style.width=Math.max(0,S.left/LIMIT*100)+"%";
+  $("timer").classList.toggle("low",S.left<=3500);
+}
+function useHint(){
+  if(S.phase!=="round"||S.hintUsed) return;
+  S.hintUsed=true; S.hinted=true;
+  const h=S.h, avg=Math.round(h.price/h.py*AVG[h.id]/10)*10;
+  $("sub").textContent=`이 동네 평당 평균 ${avg.toLocaleString("ko-KR")}만원`;
+  $("sub").classList.add("hinted");
+  $("rule").innerHTML="이번 집은 <b>±15%</b>";
+  $("hint").disabled=true; $("hint").textContent="힌트 끝";
+}
+
+function lock(){
+  if(!S||S.phase!=="round") return;
+  S.phase="judge"; clearInterval(tick);
+  const h=S.h, g=S.price, limit=S.hinted?15:20;
+  const pc=Math.abs(g-h.price)/h.price*100;
+  const pass=pc<=limit+1e-9, perfect=pc<=5+1e-9;
+  const gain=perfect?2:pass?1:0;
+  S.score+=gain; S.combo=pass?S.combo+1:0; if(!pass) S.lives--;
+  S.log.push({h,g,pc,limit,pass,perfect});
+  paintScore(); hearts($("hearts"),S.lives); hearts($("hearts-judge"),S.lives);
+  if(pass){ const s=$("streak"); s.classList.remove("bump"); void s.offsetWidth; s.classList.add("bump"); }
+
+  const over=Math.max(.1,Math.ceil((pc-limit)*10)/10).toFixed(1);
+  const close=!pass&&pc-limit<=8;
+  $("verdict").textContent=perfect?"정확! +2":pass?"통과! +1":close?"아깝다!":"땡!";
+  const side=g>h.price?"높게":"낮게";
+  let msg=pc<0.05?"딱 맞혔어요":`${pct1(pc)}% ${side} 불렀어요`;
+  if(close) msg=`딱 ${over}%p 차이로 탈락`;
+  else if(pass&&!perfect&&limit-pc<=3) msg=`아슬아슬! ${pct1(pc)}% 차이`;
+  if(pass&&S.combo>=3) msg+=` · ${S.combo}번 내리 통과`;
+  if(S.left<=0) msg="시간 끝 · "+msg;
+  $("gap").textContent=msg;
+  $("ans").textContent=won(h.price);
+  $("mine").textContent=`내 답 ${won(g)}`;
+  $("next").textContent=S.lives?"다음 집":"결과 보기";
+  $("judge").className="judge on"+(perfect?" perfect":pass?"":" fail");
+  shownAt=Date.now();
+  $("next").focus({preventScroll:true});
+  auto=setTimeout(advance,pass?1600:2500);
+}
+function advance(){
+  if(!S||S.phase!=="judge") return;
+  clearTimeout(auto);
+  if(S.lives>0) nextHome(); else finish();
+}
+
+/* ===== 결과 ===== */
+const RANKS=[[10,"감정평가사급"],[6,"중개사급"],[3,"발품 좀 판 사람"],[0,"구경꾼"]];
+const rankOf=n=>RANKS.find(([min])=>n>=min)[1];
+function finish(){
+  S.phase="end"; $("judge").classList.remove("on");
+  const n=S.score, prev=S.best, plays=load("ijib-streak-plays")+1;
+  store("ijib-streak-plays",plays);
+  if(n>prev) store("ijib-streak-best",n);
+  const best=Math.max(n,prev);
+  $("plays").textContent=`${plays.toLocaleString("ko-KR")}번째 판`;
+  $("tot").textContent=n;
+  $("near").textContent= n>prev ? (prev?`신기록! +${n-prev}`:"첫 기록!")
+    : best===0 ? "1점이 코앞!"
+    : n===best ? "타이! 1점만 더"
+    : `최고까지 ${best-n}점!`;
+  $("rank").textContent=rankOf(n);
+
+  const miss=S.log.filter(r=>!r.pass).sort((a,b)=>(a.pc-a.limit)-(b.pc-b.limit))[0];
+  const over=Math.max(.1,Math.ceil((miss.pc-miss.limit)*10)/10).toFixed(1);
+  $("miss").innerHTML=`<small>가장 아까웠던 집</small><b>${miss.h.gu} ${miss.h.area}㎡ ${KIND[miss.h.type]} ${miss.h.deal}</b><strong>${over}%p만 더 가까웠으면!</strong><span>정답 ${won(miss.h.price)} · 내 답 ${won(miss.g)}</span>`;
+
+  const next=[3,6,10].find(v=>v>n);
+  $("meta").textContent=`최고 기록 ${best}`+(next?` · ${rankOf(next)}까지 ${next-n}점`:"");
+  const marks=S.log.map(r=>r.perfect?"🟨":r.pass?"🟩":"⬜").join("");
+  $("share").textContent=`이 집 얼마게 · ${n}연속 (${rankOf(n)})\n${marks}\n너는 몇 연속까지 갈까?`;
+  $("share").classList.remove("on"); $("toast").textContent="";
+  $("best").textContent=best;
+  shownAt=Date.now();
+  show("s-end");
+  $("again").focus({preventScroll:true});
+}
+
+/* ===== 입력 ===== */
+$("go").onclick=newGame;
+$("again").onclick=()=>{ if(Date.now()-shownAt>300) newGame(); };
+$("sl").oninput=()=>{ if(S&&S.phase==="round") setPrice(toPrice(S.h,+$("sl").value),false); };
+$("fine").onclick=e=>{
+  const b=e.target.closest("button");
+  if(b&&S.phase==="round") setPrice(S.price+(+b.dataset.d),true);
+};
+$("hint").onclick=useHint;
+$("ok").onclick=lock;
+/* 판정 화면은 아무 데나 누르면 넘어간다(연타로 건너뛰지 않게 잠깐 막음) */
+$("judge").onclick=()=>{ if(Date.now()-shownAt>350) advance(); };
+$("copy").onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText($("share").textContent);
+    $("toast").textContent="복사했어요. 친구에게 붙여 넣어 보세요.";
+  }catch(e){
+    $("share").classList.add("on");
+    $("toast").textContent="위 글을 길게 눌러 복사해 주세요.";
+  }
+};
+
+$("art-start").innerHTML=art({type:"apt",floor:22,total:38,age:5},4,400,190);
+hearts($("hearts-start"),3);
+$("best").textContent=load("ijib-streak-best")||"아직 없어요";
+</script>
+</body>
+</html>

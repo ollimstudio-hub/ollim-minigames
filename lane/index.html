@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>이사 트럭 피하기</title>
+<meta name="claude:search" content="3차선 도로에서 이삿짐 트럭을 몰며 공사 콘, 다른 트럭, 고양이를 피하는 모바일 미니게임. 화면 왼쪽·오른쪽을 탭하거나 밀어서 차선을 바꾸고, 열쇠를 먹고 아슬아슬하게 피해 콤보를 쌓는다. 위에서 내려다보는 차선 피하기, 끝없는 자동차 피하기 게임과 비슷하다.">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--sign:#FFC928;--sign-deep:#F2A900;--ink:#12203A;--paper:#F5F6F8;--mute:#5C6679;--line:#D8DCE4;--good:#12805C;--bad:#C8372D;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--ink);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#app{position:relative;max-width:460px;height:100vh;height:100dvh;margin:0 auto;display:flex;flex-direction:column;background:var(--paper);overflow:hidden}
+.big{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400}
+.num{font-variant-numeric:tabular-nums}
+header{background:var(--sign);border-bottom:4px solid var(--ink);padding:6px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:23px;white-space:nowrap}
+#playNo{font-size:13px;font-weight:700;white-space:nowrap}
+#hud{display:grid;grid-template-columns:1fr 1fr 1fr;background:#fff;border-bottom:2px solid var(--line);text-align:center;padding:4px 0}
+#hud span{display:block;font-size:13px;color:var(--mute)}
+#hud b{display:block;font-size:26px;line-height:1.15}
+#stage{position:relative;flex:1;min-height:0;touch-action:none;cursor:pointer}
+#road{position:absolute;inset:0;width:100%;height:100%;display:block}
+#intro{position:absolute;left:14px;right:14px;top:12px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:12px;text-align:center}
+#intro h2{font-size:22px;margin-bottom:8px}
+.rules{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;font-size:13px;font-weight:700;line-height:1.35}
+.rules canvas{display:block;width:48px;height:48px;margin:0 auto 2px}
+.sides{display:flex;justify-content:space-between;margin:10px 0;font-weight:900;font-size:15px}
+button{font-family:inherit;color:var(--ink);cursor:pointer;border:3px solid var(--ink);border-radius:14px;min-height:48px;background:#fff;font-weight:700;font-size:15px}
+button:focus-visible,textarea:focus-visible{outline:4px solid var(--good);outline-offset:3px}
+.go{display:block;width:100%;background:var(--sign);font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;font-size:30px;min-height:64px;box-shadow:0 5px 0 var(--ink);margin-bottom:5px;flex:none}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+#paused{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(18,32,58,.6);color:#fff;font-size:30px}
+#result{position:absolute;inset:0;background:var(--paper);display:flex;flex-direction:column;gap:8px;padding:12px 16px 14px;overflow-y:auto;text-align:center;cursor:pointer}
+[hidden]{display:none!important}
+#zoomWrap{position:relative;flex:1 1 130px;min-height:110px;max-height:300px;border:4px solid var(--bad);border-radius:14px;overflow:hidden;background:#3B4458}
+#zoom{position:absolute;inset:0;width:100%;height:100%}
+#cause{position:absolute;left:8px;top:8px;background:var(--bad);color:#fff;border-radius:8px;padding:3px 10px;font-size:14px;font-weight:700}
+#score{font-size:60px;line-height:1}
+#gap{font-size:27px;line-height:1.2;color:var(--bad)}
+#gap.win{color:var(--good)}
+#rank{font-size:14px;font-weight:700}
+#detail{font-size:13px;color:var(--mute)}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex:none}
+#share{padding:0 14px;flex:none}
+#nextCar{font-size:14px;font-weight:700;text-align:left}
+#cars{display:flex;justify-content:center;gap:2px;flex:none}
+#cars button{width:48px;min-height:48px;border:0;background:none;display:flex;align-items:center;justify-content:center}
+#cars i{display:block;width:30px;height:30px;border-radius:8px;border:2px solid var(--ink)}
+#cars button[aria-pressed="true"] i{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}
+#cars button:disabled{cursor:default}
+#cars button:disabled i{background:var(--line)!important;border-style:dashed;border-color:var(--mute)}
+#copyText{width:100%;min-height:92px;flex:none;font:13px/1.5 "Noto Sans KR",sans-serif;padding:8px;border:2px solid var(--line);border-radius:8px;user-select:text;-webkit-user-select:text}
+@media (max-height:640px){#score{font-size:46px}.rules canvas{width:36px;height:36px}#intro{top:6px;padding:8px}.sides{margin:6px 0}#zoomWrap{flex-basis:90px;min-height:80px}}
+</style>
+</head>
+<body>
+<main id="app">
+  <header><h1 class="big">이사 트럭 피하기</h1><span id="playNo" class="num"></span></header>
+  <div id="hud">
+    <div><span>점수</span><b id="hudScore" class="big num">0</b></div>
+    <div><span id="hudBestLabel">최고</span><b id="hudBest" class="big num">0</b></div>
+    <div><span>열쇠</span><b id="hudKeys" class="big num">0</b></div>
+  </div>
+  <div id="stage">
+    <canvas id="road" aria-label="3차선 도로. 왼쪽 오른쪽 화살표로 차선 이동"></canvas>
+    <div id="intro">
+      <h2 class="big">이삿짐 싣고 출발!</h2>
+      <div class="rules">
+        <div><canvas id="icoKey" width="96" height="96"></canvas>열쇠 먹으면<br>콤보 점수</div>
+        <div><canvas id="icoCone" width="96" height="96"></canvas>부딪히면<br>바로 끝</div>
+        <div><canvas id="icoCat" width="96" height="96"></canvas>직전에 피하면<br>아슬! 보너스</div>
+      </div>
+      <div class="sides"><span>◀ 왼쪽 탭</span><span>오른쪽 탭 ▶</span></div>
+      <button id="start" class="go">출발</button>
+    </div>
+    <div id="paused" class="big" hidden>탭하면 계속</div>
+  </div>
+  <section id="result" hidden aria-live="polite">
+    <div id="zoomWrap"><canvas id="zoom"></canvas><span id="cause"></span></div>
+    <div id="score" class="big num">0</div>
+    <div id="gap" class="big num"></div>
+    <div id="rank" class="num"></div>
+    <div id="detail" class="num"></div>
+    <button id="again" class="go">한 판 더</button>
+    <div class="row"><span id="nextCar" class="num"></span><button id="share">결과 복사</button></div>
+    <div id="cars" role="group" aria-label="내 차 색"></div>
+    <textarea id="copyText" readonly hidden aria-label="결과 글"></textarea>
+  </section>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const CARS = [
+  ["노랑", "#FFC928"], ["하늘", "#58B7E8"], ["초록", "#2FAE7A"], ["빨강", "#E2483D"],
+  ["흰색", "#FFFFFF"], ["남색", "#2A4680"], ["검정", "#20242C"]
+];
+const RANKS = [[0, "초보 운전"], [80, "골목길 통과"], [180, "손 없는 날 기사"], [320, "포장이사 팀장"], [500, "이사 베테랑"]];
+const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* 저장 */
+const save = { best: 0, plays: 0, car: 0 };
+try {
+  const old = JSON.parse(localStorage.getItem("lane-truck-v1"));
+  if (old) {
+    save.best = Number(old.best) || 0;
+    save.plays = Number(old.plays) || 0;
+    save.car = Number(old.car) || 0;
+  }
+} catch (e) {}
+function store() {
+  try { localStorage.setItem("lane-truck-v1", JSON.stringify(save)); } catch (e) {}
+}
+const unlocked = () => Math.min(CARS.length, 1 + Math.floor(save.plays / 4));
+
+/* 화면 크기 */
+const stage = $("stage"), cv = $("road"), g = cv.getContext("2d");
+let W = 360, H = 500, dpr = 1, roadX = 14, laneW = 110, S = 60, carY = 420, ppu = 0.7;
+function resize() {
+  const r = stage.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  W = r.width; H = r.height;
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  roadX = 14;
+  laneW = (W - roadX * 2) / 3;
+  S = Math.min(laneW * 0.62, H * 0.12);
+  carY = H - S * 0.75 - 16;
+  ppu = carY / 600;   // 차 앞 600 거리가 화면 맨 위
+}
+const laneX = lane => roadX + laneW * (lane + 0.5);
+const zToY = z => carY - z * ppu;
+const LEN = { cone: 0.9, cat: 0.9, truck: 1.8, key: 0.8 };
+const halfOf = type => (1.5 + LEN[type]) * S * 0.5 * 0.8 / ppu;
+
+/* 게임 상태 */
+let state = "ready";   // ready, run, pause, over
+let objs, pops, lane, carX, t, dist, bonus, keys, nears, combo, comboLeft, speed, nextZ, lastGap, safeLane, scroll, flash, passedBest, crash;
+let overAt = 0;
+function reset() {
+  objs = []; pops = [];
+  lane = 1; carX = 1;
+  t = 0; dist = 0; bonus = 0; keys = 0; nears = 0; combo = 0; comboLeft = 0;
+  speed = 330; nextZ = 650; lastGap = 360; safeLane = 1;
+  scroll = 0; flash = 0; passedBest = false; crash = null;
+}
+const score = () => Math.floor(dist / 100) + bonus;
+
+function start() {
+  reset();
+  state = "run";
+  $("intro").hidden = true;
+  $("result").hidden = true;
+  $("paused").hidden = true;
+  $("copyText").hidden = true;
+  $("playNo").textContent = (save.plays + 1) + "번째 판";
+  updateHud();
+}
+
+function steer(to) {
+  if (state !== "run") return;
+  to = Math.max(0, Math.min(2, to));
+  if (to === lane) return;
+  // 닿기 직전에 빠져나온 장애물 표시
+  for (const o of objs) {
+    if (o.type === "key" || o.lane !== lane || o.passed) continue;
+    const left = (o.z - halfOf(o.type)) / speed;
+    if (left >= -0.02 && left < 0.3) o.close = true;
+  }
+  lane = to;
+}
+
+function spawnRow(z) {
+  const prev = safeLane;
+  const sides = [prev - 1, prev + 1].filter(n => n >= 0 && n <= 2);
+  if (Math.random() < 0.7) safeLane = sides[Math.floor(Math.random() * sides.length)];
+  let blocked = [0, 1, 2].filter(n => n !== safeLane);
+  const two = Math.random() < Math.min(0.7, 0.1 + t / 40);
+  if (!two) {
+    blocked = [safeLane !== prev ? prev : blocked[Math.floor(Math.random() * 2)]];
+  }
+  for (const n of blocked) {
+    const r = Math.random();
+    const type = r < 0.45 ? "cone" : r < 0.75 ? "truck" : "cat";
+    objs.push({ type, lane: n, z, passed: false, close: false });
+  }
+  const k = Math.random();
+  if (k < 0.8) {
+    const keyLane = k < 0.62 ? safeLane : Math.floor(Math.random() * 3);
+    objs.push({ type: "key", lane: keyLane, z: z - lastGap / 2, passed: false });
+  }
+}
+
+function addCombo(base, label, x, y) {
+  combo = comboLeft > 0 ? combo + 1 : 1;
+  comboLeft = 3.5;
+  const pts = base * Math.min(combo, 5);
+  bonus += pts;
+  pops.push({ text: label + " +" + pts, x, y, life: 0.8, color: label === "아슬!" ? "#FF8A7A" : "#FFC928" });
+}
+
+function update(dt) {
+  t += dt;
+  speed = Math.min(900, 330 + 14 * t);
+  const move = speed * dt;
+  dist += move;
+  scroll += move * ppu;
+  const dx = lane - carX, step = 13 * dt;
+  carX += Math.abs(dx) <= step ? dx : Math.sign(dx) * step;
+  if (comboLeft > 0) {
+    comboLeft -= dt;
+    if (comboLeft <= 0) combo = 0;
+  }
+
+  nextZ -= move;
+  for (const o of objs) o.z -= move;
+  while (nextZ < 1000) {
+    spawnRow(nextZ);
+    const react = Math.max(0.26, 0.6 - t * 0.01);
+    lastGap = halfOf("truck") * 2 + speed * react;
+    nextZ += lastGap;
+  }
+
+  for (const o of objs) {
+    const side = Math.abs(carX - o.lane);
+    if (o.type === "key") {
+      if (!o.got && Math.abs(o.z) < halfOf("key") && side < 0.55) {
+        o.got = true;
+        keys++;
+        addCombo(5, "열쇠", laneX(o.lane), carY - S * 1.3);
+        flash = 0.15;
+      }
+      continue;
+    }
+    const half = halfOf(o.type);
+    if (Math.abs(o.z) < half && side < 0.6) { die(o); return; }
+    if (!o.passed && o.z < -half) {
+      o.passed = true;
+      if (o.close) {
+        nears++;
+        addCombo(8, "아슬!", laneX(carX), carY - S * 1.3);
+      }
+    }
+  }
+  objs = objs.filter(o => !o.got && o.z > -300);
+
+  if (!passedBest && save.best > 0 && score() > save.best) {
+    passedBest = true;
+    pops.push({ text: "신기록 돌파!", x: W / 2, y: H * 0.35, life: 1.4, color: "#FFFFFF" });
+  }
+  updateHud();
+}
+
+function updateHud() {
+  const s = score();
+  $("hudScore").textContent = s;
+  $("hudKeys").textContent = keys;
+  if (state === "run" && save.best > 0 && s <= save.best) {
+    $("hudBestLabel").textContent = "최고까지";
+    $("hudBest").textContent = save.best - s;
+  } else {
+    $("hudBestLabel").textContent = "최고";
+    $("hudBest").textContent = Math.max(save.best, s);
+  }
+}
+
+/* 그리기 */
+function box(c, x, y, w, h, r, fill, line) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+  c.fillStyle = fill; c.fill();
+  if (line) { c.strokeStyle = line; c.lineWidth = 2.5; c.stroke(); }
+}
+function circle(c, x, y, r, fill) {
+  c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2);
+  c.fillStyle = fill; c.fill();
+}
+function tri(c, a, b, d, e, f, h, fill) {
+  c.beginPath(); c.moveTo(a, b); c.lineTo(d, e); c.lineTo(f, h); c.closePath();
+  c.fillStyle = fill; c.fill();
+}
+
+function drawMyTruck(c, x, y, s, color) {
+  const top = y - s * 0.75;
+  for (const wy of [0.12, 1.08]) {
+    box(c, x - s * 0.55, top + s * wy, s * 1.1, s * 0.3, 4, "#0A0F1C");
+  }
+  box(c, x - s * 0.44, top, s * 0.88, s * 0.42, s * 0.14, color, "#12203A");       // 운전석
+  box(c, x - s * 0.34, top + s * 0.1, s * 0.68, s * 0.16, 3, "#BFE3F5");
+  box(c, x - s * 0.5, top + s * 0.46, s, s * 1.04, 5, color, "#12203A");           // 짐칸
+  box(c, x - s * 0.34, top + s * 0.58, s * 0.38, s * 0.38, 3, "#B98552", "#12203A"); // 이삿짐 상자
+  box(c, x + s * 0.02, top + s * 0.72, s * 0.32, s * 0.5, 3, "#D9A86C", "#12203A");
+  box(c, x - s * 0.36, top + s * 1.04, s * 0.34, s * 0.34, 3, "#D9A86C", "#12203A");
+}
+
+function drawObj(c, type, x, y, s) {
+  if (type === "truck") {
+    const top = y - s * 0.9;
+    for (const wy of [0.2, 1.3]) box(c, x - s * 0.55, top + s * wy, s * 1.1, s * 0.3, 4, "#0A0F1C");
+    box(c, x - s * 0.5, top, s, s * 1.3, 5, "#AEB8C9", "#12203A");
+    for (let i = 1; i < 4; i++) box(c, x - s * 0.4, top + s * 0.3 * i, s * 0.8, s * 0.05, 1, "#7C889D");
+    box(c, x - s * 0.44, top + s * 1.34, s * 0.88, s * 0.46, s * 0.14, "#C8372D", "#12203A");
+    box(c, x - s * 0.34, top + s * 1.5, s * 0.68, s * 0.16, 3, "#BFE3F5");
+  } else if (type === "cone") {
+    box(c, x - s * 0.45, y + s * 0.22, s * 0.9, s * 0.22, 4, "#E8641E", "#12203A");
+    tri(c, x, y - s * 0.48, x - s * 0.3, y + s * 0.26, x + s * 0.3, y + s * 0.26, "#FF7A2B");
+    box(c, x - s * 0.15, y - s * 0.12, s * 0.3, s * 0.11, 1, "#FFFFFF");
+    box(c, x - s * 0.23, y + s * 0.08, s * 0.46, s * 0.1, 1, "#FFFFFF");
+  } else if (type === "cat") {
+    circle(c, x, y, s * 0.52, "#F5F6F8");
+    circle(c, x, y + s * 0.18, s * 0.3, "#F29B38");
+    tri(c, x - s * 0.33, y - s * 0.1, x - s * 0.3, y - s * 0.48, x - s * 0.04, y - s * 0.28, "#F29B38");
+    tri(c, x + s * 0.33, y - s * 0.1, x + s * 0.3, y - s * 0.48, x + s * 0.04, y - s * 0.28, "#F29B38");
+    circle(c, x, y - s * 0.08, s * 0.31, "#F29B38");
+    circle(c, x - s * 0.12, y - s * 0.11, s * 0.055, "#12203A");
+    circle(c, x + s * 0.12, y - s * 0.11, s * 0.055, "#12203A");
+    circle(c, x, y + s * 0.03, s * 0.04, "#C8372D");
+  } else {
+    circle(c, x, y, s * 0.46, "rgba(255,201,40,.3)");
+    circle(c, x, y - s * 0.17, s * 0.22, "#FFC928");
+    circle(c, x, y - s * 0.17, s * 0.09, "#3B4458");
+    box(c, x - s * 0.06, y, s * 0.12, s * 0.42, 2, "#FFC928");
+    box(c, x, y + s * 0.18, s * 0.2, s * 0.09, 1, "#FFC928");
+    box(c, x, y + s * 0.33, s * 0.16, s * 0.09, 1, "#FFC928");
+  }
+}
+
+function draw() {
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.fillStyle = "#3B4458"; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#FFC928";
+  g.fillRect(roadX - 5, 0, 5, H); g.fillRect(W - roadX, 0, 5, H);
+  g.fillStyle = "#12805C";
+  g.fillRect(0, 0, roadX - 5, H); g.fillRect(W - roadX + 5, 0, roadX - 5, H);
+  g.fillStyle = "rgba(255,255,255,.55)";
+  for (let i = 1; i < 3; i++) {
+    for (let y = (scroll % 70) - 70; y < H; y += 70) g.fillRect(roadX + laneW * i - 2, y, 4, 36);
+  }
+  for (const o of objs) {
+    const y = zToY(o.z);
+    if (!o.got && y > -S * 2 && y < H + S * 2) drawObj(g, o.type, laneX(o.lane), y, S);
+  }
+  drawMyTruck(g, laneX(carX), carY, S, CARS[save.car] ? CARS[save.car][1] : CARS[0][1]);
+  if (flash > 0 && !calm) {
+    g.fillStyle = "rgba(255,201,40," + flash + ")";
+    g.fillRect(0, 0, W, H);
+  }
+  g.textAlign = "center"; g.textBaseline = "middle";
+  g.lineJoin = "round"; g.lineWidth = 5; g.strokeStyle = "#12203A";
+  for (const p of pops) {
+    g.font = '400 26px "Black Han Sans","Noto Sans KR",sans-serif';
+    const x = Math.max(70, Math.min(W - 70, p.x));
+    const y = p.y - (calm ? 0 : (1 - p.life) * 40);
+    g.strokeText(p.text, x, y);
+    g.fillStyle = p.color; g.fillText(p.text, x, y);
+  }
+  if (state === "run" && combo > 1) {
+    const label = combo + " 콤보 ×" + Math.min(combo, 5);
+    g.font = '400 22px "Black Han Sans","Noto Sans KR",sans-serif';
+    g.strokeText(label, W / 2, 20);
+    g.fillStyle = "#FFC928"; g.fillText(label, W / 2, 20);
+    g.fillRect(W / 2 - 50, 36, 100 * Math.max(0, comboLeft / 3.5), 5);
+  }
+}
+
+/* 끝 */
+const CAUSE = { cone: "공사 콘에 쿵", truck: "앞 트럭에 쾅", cat: "고양이 앞에서 끼익" };
+let shareText = "";
+function die(o) {
+  state = "over";
+  overAt = performance.now();
+  crash = o;
+  pops = []; flash = 0; combo = 0;
+
+  const s = score(), oldBest = save.best, before = unlocked();
+  save.plays++;
+  if (s > save.best) save.best = s;
+  const newCar = unlocked() > before;
+  updateHud();
+  draw();
+
+  // 부딪힌 자리에 충돌 표시
+  const hx = (laneX(carX) + laneX(o.lane)) / 2, hy = (carY + zToY(o.z)) / 2;
+  g.beginPath();
+  for (let i = 0; i < 16; i++) {
+    const r = i % 2 ? S * 0.16 : S * 0.4, a = i * Math.PI / 8;
+    g.lineTo(hx + Math.cos(a) * r, hy + Math.sin(a) * r);
+  }
+  g.closePath();
+  g.fillStyle = "#FFC928"; g.fill();
+  g.strokeStyle = "#C8372D"; g.lineWidth = 3; g.stroke();
+
+  $("result").hidden = false;
+  $("result").scrollTop = 0;
+  $("cause").textContent = CAUSE[o.type];
+  $("score").textContent = s + "점";
+  const gap = $("gap");
+  gap.classList.toggle("win", s > oldBest);
+  if (oldBest === 0) gap.textContent = "첫 기록! 이제 넘어 보세요";
+  else if (s > oldBest) gap.textContent = "신기록! " + (s - oldBest) + "점 올렸다";
+  else if (s === oldBest) gap.textContent = "동점! 1점이 모자랐다";
+  else gap.textContent = "최고까지 " + (oldBest - s) + "점!";
+
+  let i = 0;
+  while (i + 1 < RANKS.length && s >= RANKS[i + 1][0]) i++;
+  const next = RANKS[i + 1];
+  $("rank").textContent = RANKS[i][1] + (next ? " · " + next[1] + "까지 " + (next[0] - s) + "점" : " · 최고 칭호");
+  $("detail").textContent = "열쇠 " + keys + "개 · 아슬 " + nears + "번 · " + t.toFixed(1) + "초 · 최고 " + save.best + "점";
+
+  if (newCar) save.car = unlocked() - 1;
+  store();
+  if (newCar) $("nextCar").textContent = "새 차 도착! " + CARS[save.car][0];
+  else if (unlocked() < CARS.length) $("nextCar").textContent = "다음 차까지 " + (4 - save.plays % 4) + "판";
+  else $("nextCar").textContent = "차 " + CARS.length + "대 다 모음";
+  drawCars();
+
+  shareText = "이사 트럭 피하기 " + s + "점 (" + RANKS[i][1] + ")\n열쇠 " + keys + "개 · 아슬 " + nears + "번\n이 기록 넘을 수 있어?";
+  if (/^https?:/.test(location.protocol)) shareText += "\n" + location.href;
+  $("share").textContent = "결과 복사";
+
+  drawZoom(hx, hy);
+  if (!calm && $("zoomWrap").animate) {
+    $("zoomWrap").animate(
+      [{ transform: "translateX(-9px)" }, { transform: "translateX(8px)" }, { transform: "translateX(-4px)" }, { transform: "none" }],
+      { duration: 260 });
+  }
+  $("again").focus({ preventScroll: true });
+}
+
+function drawZoom(hx, hy) {
+  const z = $("zoom"), r = z.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  z.width = Math.round(r.width * dpr); z.height = Math.round(r.height * dpr);
+  const c = z.getContext("2d");
+  c.fillStyle = "#3B4458"; c.fillRect(0, 0, z.width, z.height);
+  const sh = S * 2.6, sw = sh * r.width / r.height;
+  c.drawImage(cv, (hx - sw / 2) * dpr, (hy - sh / 2) * dpr, sw * dpr, sh * dpr, 0, 0, z.width, z.height);
+}
+
+function drawCars() {
+  const wrap = $("cars");
+  wrap.textContent = "";
+  CARS.forEach((car, i) => {
+    const b = document.createElement("button");
+    const open = i < unlocked();
+    b.type = "button";
+    b.disabled = !open;
+    b.setAttribute("aria-label", open ? car[0] + " 차" : "잠긴 차");
+    b.setAttribute("aria-pressed", String(i === save.car));
+    const sw = document.createElement("i");
+    sw.style.background = car[1];
+    b.appendChild(sw);
+    b.addEventListener("click", () => {
+      save.car = i;
+      store();
+      drawCars();
+    });
+    wrap.appendChild(b);
+  });
+}
+
+/* 입력 */
+function restart() {
+  if (state === "over" && performance.now() - overAt < 300) return;
+  start();
+}
+function resume() {
+  state = "run";
+  $("paused").hidden = true;
+}
+
+let press = null;
+stage.addEventListener("pointerdown", e => {
+  if (e.target.closest("button")) return;
+  e.preventDefault();
+  if (state === "pause") { resume(); return; }
+  if (state === "over") return;
+  if (state === "ready") start();
+  const r = stage.getBoundingClientRect();
+  press = { x: e.clientX, from: lane, id: e.pointerId };
+  steer(lane + (e.clientX - r.left < r.width / 2 ? -1 : 1));
+});
+stage.addEventListener("pointermove", e => {
+  if (!press || e.pointerId !== press.id) return;
+  const moved = e.clientX - press.x;
+  if (Math.abs(moved) > 30) {
+    steer(press.from + Math.sign(moved));   // 밀기 방향이 우선
+    press = null;
+  }
+});
+window.addEventListener("pointerup", () => { press = null; });
+window.addEventListener("pointercancel", () => { press = null; });
+
+window.addEventListener("keydown", e => {
+  const dir = e.key === "ArrowLeft" || e.key === "a" ? -1 : e.key === "ArrowRight" || e.key === "d" ? 1 : 0;
+  if (dir) {
+    e.preventDefault();
+    if (e.repeat) return;
+    if (state === "ready") start();
+    if (state === "pause") resume();
+    steer(lane + dir);
+  } else if ((e.key === " " || e.key === "Enter") && !e.target.closest("button, textarea")) {
+    e.preventDefault();
+    if (e.repeat) return;
+    if (state === "pause") resume();
+    else if (state !== "run") restart();
+  } else if ((e.key === " " || e.key === "Enter") && e.repeat) {
+    e.preventDefault();
+  }
+});
+
+$("start").addEventListener("click", start);
+$("result").addEventListener("click", e => {
+  if (e.target.closest("#again") || !e.target.closest("button, textarea, #cars")) restart();
+});
+$("share").addEventListener("click", () => {
+  const fail = () => {
+    const box = $("copyText");
+    box.hidden = false;
+    box.value = shareText;
+    box.focus();
+    box.select();
+    box.scrollIntoView({ block: "nearest" });
+    $("share").textContent = "길게 눌러 복사";
+  };
+  try {
+    navigator.clipboard.writeText(shareText).then(() => { $("share").textContent = "복사 완료"; }, fail);
+  } catch (e) {
+    fail();
+  }
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && state === "run") {
+    state = "pause";
+    $("paused").hidden = false;
+  }
+});
+
+/* 시작 */
+function demo() {
+  objs = [
+    { type: "cone", lane: 0, z: 190 },
+    { type: "key", lane: 1, z: 170 },
+    { type: "cat", lane: 2, z: 260 }
+  ];
+}
+function icon(id, type) {
+  const c = $(id).getContext("2d");
+  box(c, 0, 0, 96, 96, 20, "#3B4458");
+  drawObj(c, type, 48, 48, 74);
+}
+
+let last = 0;
+function frame(now) {
+  const dt = Math.min(0.033, (now - last) / 1000 || 0);
+  last = now;
+  if (state === "run") update(dt);
+  if (state === "run" || state === "ready") {
+    for (const p of pops) p.life -= dt;
+    pops = pops.filter(p => p.life > 0);
+    flash = Math.max(0, flash - dt);
+    draw();
+  }
+  requestAnimationFrame(frame);
+}
+
+window.addEventListener("resize", () => {
+  if (state === "over") return;   // 결과 화면의 충돌 장면은 그대로 둔다
+  resize();
+  draw();
+});
+
+reset();
+demo();
+resize();
+icon("icoKey", "key");
+icon("icoCone", "cone");
+icon("icoCat", "cat");
+$("playNo").textContent = save.plays ? "지금까지 " + save.plays + "판" : "";
+updateHud();
+draw();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

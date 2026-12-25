@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>같은 집 찾기</title>
+<meta name="claude:search" content="잠깐 보여 준 4x4 집 카드를 외워 같은 집끼리 짝을 맞추는 스피드 기억력 게임. 카드를 두 장씩 눌러 맞추면 시간이 늘고 틀리면 2초가 줄며, 라운드를 넘길수록 보여 주는 시간이 짧아진다. 노란 부동산 간판 모양이고 카드 뒤집기, 짝 맞추기, 메모리 게임과 비슷하다.">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--sign:#FFC928;--sign-deep:#F2A900;--ink:#12203A;--paper:#F5F6F8;--mute:#5C6679;--line:#D8DCE4;--good:#12805C;--bad:#C8372D;
+  --head:"Black Han Sans","Noto Sans KR",sans-serif;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--ink)}
+body{background:var(--ink);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;font-size:14px;overflow-x:hidden;
+  -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.app{max-width:460px;min-height:100vh;min-height:100dvh;margin:0 auto;background:var(--paper);display:flex;flex-direction:column}
+header{background:var(--sign);border-bottom:4px solid var(--ink);padding:8px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-family:var(--head);font-weight:400;font-size:26px;white-space:nowrap}
+.best{font-weight:900;font-size:13px;background:var(--ink);color:var(--sign);padding:5px 10px;border-radius:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hud{padding:8px 16px 0}
+.nums{display:flex;justify-content:space-between;align-items:flex-end}
+.nums span{font-family:var(--head);font-size:22px;font-variant-numeric:tabular-nums}
+.nums #time{font-size:30px;line-height:1.1}
+.nums #time.low{color:var(--bad)}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;width:100%;background:var(--ink);transform-origin:left}
+.bar.peek i{background:var(--sign-deep)}
+.bar.low i{background:var(--bad)}
+.boardwrap{position:relative;width:calc(100% - 24px);max-width:max(264px, min(436px, calc(100dvh - 360px)));margin:10px auto 0}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.board.shake{animation:shake .25s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.card{aspect-ratio:1/1;border:0;background:none;perspective:500px;cursor:pointer;touch-action:manipulation;min-width:0}
+.inner{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .16s}
+.card:active .inner{scale:.94}
+.card.up .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:10px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.back{background:var(--sign);border:3px solid var(--ink);box-shadow:inset 0 -5px 0 var(--sign-deep);font-family:var(--head);font-size:34px;color:var(--ink)}
+.front{background:#fff;border:3px solid var(--ink);transform:rotateY(180deg)}
+.front svg{width:86%;height:86%;display:block}
+.card.hit .front{border-color:var(--good);background:#D9F2E7;box-shadow:0 0 0 3px var(--good)}
+.card.hit{animation:pop .28s}
+@keyframes pop{50%{transform:scale(1.1)}}
+.card.miss .front{border-color:var(--bad);background:#FBE0DD;box-shadow:0 0 0 3px var(--bad)}
+.card.left .front{border-color:var(--bad);border-width:4px;background:#FFF0EE}
+.card.done .front{opacity:.3}
+.float{position:absolute;pointer-events:none;font-family:var(--head);font-size:24px;white-space:nowrap;transform:translate(-50%,-50%);animation:up .8s forwards;z-index:3;
+  text-shadow:0 0 4px #fff,0 0 4px #fff,0 0 4px #fff}
+@keyframes up{to{margin-top:-36px;opacity:0}}
+.banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-4deg);background:var(--ink);color:var(--sign);font-family:var(--head);font-size:30px;
+  padding:14px 22px;border-radius:10px;border:4px solid var(--sign);white-space:nowrap;z-index:4;pointer-events:none}
+.foot{padding:10px 16px calc(14px + env(safe-area-inset-bottom));text-align:center}
+.msg{font-family:var(--head);font-size:26px;min-height:36px;line-height:1.3}
+.msg.bad{color:var(--bad)}
+.sub{color:var(--mute);font-size:13px;margin-top:2px;font-variant-numeric:tabular-nums;word-break:keep-all}
+.btn{display:block;width:100%;min-height:58px;border:3px solid var(--ink);border-radius:12px;background:var(--sign);color:var(--ink);font-family:var(--head);font-size:28px;
+  box-shadow:0 5px 0 var(--ink);cursor:pointer;margin-top:8px;touch-action:manipulation}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.share{min-height:48px;margin-top:10px;background:none;border:0;color:var(--ink);font:700 14px "Noto Sans KR",sans-serif;text-decoration:underline;cursor:pointer;padding:0 16px}
+textarea{width:100%;height:66px;margin-top:6px;border:2px solid var(--line);border-radius:8px;padding:8px;font:13px "Noto Sans KR",sans-serif;color:var(--ink);resize:none;-webkit-user-select:text;user-select:text}
+button:focus-visible,textarea:focus-visible{outline:4px solid #1D6FD8;outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){
+  .inner{transition:none}
+  .board.shake,.card.hit,.float{animation:none}
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <h1>같은 집 찾기</h1>
+    <div class="best" id="best">최고 0라운드</div>
+  </header>
+  <section class="hud">
+    <div class="nums">
+      <span id="round">1라운드</span>
+      <span id="time">20.0</span>
+      <span id="pairs">0/8쌍</span>
+    </div>
+    <div class="bar" id="bar"><i></i></div>
+  </section>
+  <div class="boardwrap" id="wrap">
+    <div class="board" id="board"></div>
+    <div class="banner" id="banner" hidden></div>
+  </div>
+  <section class="foot">
+    <div class="msg" id="msg" aria-live="polite">보고, 외우고, 맞춰라</div>
+    <div class="sub" id="sub">1.2초 보여 줍니다. 맞으면 +1.5초, 틀리면 -2초</div>
+    <button class="btn" id="go" type="button">시작</button>
+    <button class="share" id="share" type="button" hidden>결과 복사</button>
+    <textarea id="shareText" readonly hidden aria-label="결과 공유 글"></textarea>
+  </section>
+</main>
+<script>
+"use strict";
+// 집 그림 8종
+var HOUSES = [
+  {name:"아파트", art:'<rect x="14" y="8" width="36" height="52" fill="#4A78C2"/><path d="M20 15h8v7h-8zM36 15h8v7h-8zM20 27h8v7h-8zM36 27h8v7h-8zM20 39h8v7h-8zM36 39h8v7h-8z" fill="#fff"/><rect x="27" y="50" width="10" height="10" fill="#12203A"/>'},
+  {name:"빨간 지붕집", art:'<path d="M4 32L32 8l28 24z" fill="#D5392E"/><rect x="11" y="32" width="42" height="28" fill="#FFD98A"/><rect x="27" y="42" width="11" height="18" fill="#7A3E1D"/><rect x="15" y="38" width="8" height="8" fill="#4A78C2"/><rect x="42" y="38" width="8" height="8" fill="#4A78C2"/>'},
+  {name:"한옥", art:'<path d="M2 24q10 2 14-10h32q4 12 14 10q-6 12-16 11H18Q8 36 2 24z" fill="#2F3A4A"/><rect x="12" y="35" width="40" height="20" fill="#F3E3C3"/><path d="M12 35h4v20h-4zM30 35h4v20h-4zM48 35h4v20h-4z" fill="#8A4B25"/><rect x="8" y="55" width="48" height="6" fill="#9AA1AD"/>'},
+  {name:"초가집", art:'<path d="M3 36Q10 8 32 8t29 28q-29 8-58 0z" fill="#E0A520"/><path d="M16 22l-4 15M28 15l-2 25M40 15l3 25M50 23l5 14" stroke="#9A6A05" stroke-width="2.5" fill="none"/><rect x="12" y="39" width="40" height="21" fill="#B9875A"/><rect x="26" y="44" width="12" height="16" fill="#4A2A12"/>'},
+  {name:"빌라", art:'<rect x="6" y="16" width="52" height="44" fill="#2E9E6B"/><rect x="3" y="11" width="58" height="7" fill="#12503A"/><path d="M11 23h12v8H11zM41 23h12v8H41zM11 36h12v8H11zM41 36h12v8H41z" fill="#E9FFF4"/><rect x="27" y="22" width="10" height="38" fill="#12503A"/>'},
+  {name:"유리 타워", art:'<path d="M20 60V14L44 3v57z" fill="#19A7B8"/><path d="M26 16v44M32 13v47M38 10v50M20 24l24-6M20 36l24-4M20 48l24-2" stroke="#D9FBFF" stroke-width="1.8" fill="none"/><rect x="10" y="56" width="44" height="5" fill="#12203A"/>'},
+  {name:"통나무 산장", art:'<path d="M32 4L60 60H4z" fill="#E8701A"/><path d="M32 17L49 60H15z" fill="#6B3410"/><path d="M22 43h20M25 36h14M19 51h26" stroke="#C98B55" stroke-width="3"/><circle cx="32" cy="28" r="5" fill="#FFF3C4"/>'},
+  {name:"상가주택", art:'<rect x="10" y="7" width="44" height="53" fill="#8E5BA8"/><path d="M16 13h12v11H16zM36 13h12v11H36z" fill="#fff"/><path d="M6 30h52l3 11H3z" fill="#FFC928"/><path d="M15 30l-2 11M27 30l-1 11M38 30l1 11M50 30l2 11" stroke="#D5392E" stroke-width="5"/><rect x="16" y="44" width="32" height="16" fill="#CDEBFF"/>'}
+];
+var KEY = "memo-house-v1";
+var TOTAL = 20;
+
+var $ = function (id) { return document.getElementById(id); };
+var board = $("board"), wrap = $("wrap"), banner = $("banner"), goBtn = $("go"), shareBtn = $("share"), shareText = $("shareText");
+var save = {p:0, n:0};   // p: 최고 맞춘 쌍 수, n: 판 수
+try {
+  var raw = JSON.parse(localStorage.getItem(KEY));
+  if (raw) { save.p = Number(raw.p) || 0; save.n = Number(raw.n) || 0; }
+} catch (e) {}
+
+var cards = [], deck = [];
+var state = "idle";   // idle, peek, play, clear, over
+var time = TOTAL, round = 1, found = 0, total = 0, combo = 0;
+var first = null, wrong = null, phaseLeft = 0, peekLen = 1.2, last = 0, overAt = 0;
+var gen = 0;          // 다시 시작하면 올려서 예약해 둔 동작을 버린다
+var keyboard = false;
+
+function later(fn, ms) {
+  var g = gen;
+  setTimeout(function () { if (g === gen) fn(); }, ms);
+}
+function peekTime(r) { return [1.2, 1.0, 0.85, 0.72, 0.62, 0.54, 0.47, 0.41][r - 1] || 0.35; }
+// 라운드가 오를수록 돌려받는 시간이 줄어든다
+function gainTime(r) { return Math.max(0.3, 1.5 - (r - 1) * 0.25); }
+function fmt(n) { return String(Math.round(n * 10) / 10); }
+
+function buildBoard() {
+  for (var i = 0; i < 16; i++) {
+    var el = document.createElement("button");
+    el.type = "button";
+    el.className = "card";
+    el.innerHTML = '<span class="inner"><span class="face back">?</span><span class="face front"></span></span>';
+    board.appendChild(el);
+    var card = {el:el, i:i, kind:0, up:false, hit:false};
+    bindCard(card);
+    cards.push(card);
+  }
+}
+function bindCard(card) {
+  card.el.addEventListener("pointerdown", function (e) {
+    if (e.button === 0) tap(card);
+  });
+  card.el.addEventListener("click", function (e) {
+    if (e.detail === 0) tap(card);   // 키보드 입력
+  });
+}
+function label(card) {
+  card.el.setAttribute("aria-label", (card.i + 1) + "번 카드, " + (card.up ? HOUSES[card.kind].name : "뒤집힘"));
+}
+function flip(card, up) {
+  card.up = up;
+  card.el.classList.toggle("up", up);
+  label(card);
+}
+
+function deal() {
+  deck = [];
+  for (var k = 0; k < 8; k++) deck.push(k, k);
+  for (var i = deck.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = deck[i]; deck[i] = deck[j]; deck[j] = t;
+  }
+  cards.forEach(function (c, n) {
+    c.kind = deck[n];
+    c.hit = false;
+    c.el.className = "card";
+    c.el.querySelector(".front").innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true">' + HOUSES[c.kind].art + '</svg>';
+  });
+}
+
+function startRound() {
+  found = 0; first = null; wrong = null;
+  deal();
+  cards.forEach(function (c) { flip(c, true); });
+  state = "peek";
+  peekLen = peekTime(round);
+  phaseLeft = peekLen + 0.16;   // 뒤집히는 시간만큼 더
+  banner.hidden = true;
+  setMsg("외우세요!", fmt(peekLen) + "초 · 맞으면 +" + fmt(gainTime(round)) + "초, 틀리면 -2초");
+  drawHud();
+}
+
+function startGame() {
+  gen++;
+  save.n++;
+  store();
+  time = TOTAL; round = 1; total = 0; combo = 0;
+  goBtn.hidden = true;
+  shareBtn.hidden = true;
+  shareText.hidden = true;
+  wrap.querySelectorAll(".float").forEach(function (f) { f.remove(); });
+  startRound();
+}
+
+function setMsg(main, sub, bad) {
+  $("msg").textContent = main;
+  $("msg").classList.toggle("bad", !!bad);
+  $("sub").textContent = sub;
+}
+
+function drawHud() {
+  $("round").textContent = round + "라운드";
+  $("pairs").textContent = found + "/8쌍";
+  $("time").textContent = Math.max(0, time).toFixed(1);
+  var low = state === "play" && time <= 5;
+  $("time").classList.toggle("low", low);
+  var peek = state === "peek";
+  $("bar").classList.toggle("peek", peek);
+  $("bar").classList.toggle("low", low);
+  var ratio = peek ? phaseLeft / (peekLen + 0.16) : time / TOTAL;
+  $("bar").firstElementChild.style.transform = "scaleX(" + Math.max(0, Math.min(1, ratio)) + ")";
+}
+
+function floatText(card, text, color) {
+  var f = document.createElement("div");
+  f.className = "float";
+  f.textContent = text;
+  f.style.color = color;
+  var x = card.el.offsetLeft + card.el.offsetWidth / 2;
+  f.style.left = Math.max(60, Math.min(wrap.clientWidth - 60, x)) + "px";
+  f.style.top = (card.el.offsetTop + card.el.offsetHeight / 2) + "px";
+  wrap.appendChild(f);
+  setTimeout(function () { f.remove(); }, 800);
+}
+
+// 틀린 두 장을 다시 덮는다
+function hideWrong() {
+  if (!wrong) return;
+  wrong.forEach(function (c) {
+    c.el.classList.remove("miss");
+    flip(c, false);
+  });
+  wrong = null;
+  board.classList.remove("shake");
+}
+
+function tap(card) {
+  if (state === "idle") { startGame(); return; }
+  if (state !== "play" || card.hit) return;
+  if (wrong) hideWrong();   // 기다리지 않고 바로 다음 장
+  if (card.up) return;
+  flip(card, true);
+  if (!first) { first = card; return; }
+
+  var a = first;
+  first = null;
+  if (a.kind === card.kind) match(a, card);
+  else mismatch(a, card);
+}
+
+function match(a, b) {
+  a.hit = b.hit = true;
+  a.el.classList.add("hit");
+  b.el.classList.add("hit");
+  found++; total++; combo++;
+  var base = gainTime(round);
+  var bonus = Math.min(combo - 1, 3) * base * 0.2;
+  time = Math.min(TOTAL, time + base + bonus);
+  floatText(b, "+" + fmt(base + bonus) + "초" + (combo > 1 ? " " + combo + "연속" : ""), "var(--good)");
+  setMsg(combo > 1 ? combo + "연속!" : "맞았다!", HOUSES[b.kind].name + " · 남은 짝 " + (8 - found) + "쌍");
+  drawHud();
+  if (found === 8) clearRound();
+}
+
+function mismatch(a, b) {
+  combo = 0;
+  time -= 2;
+  wrong = [a, b];
+  a.el.classList.add("miss");
+  b.el.classList.add("miss");
+  board.classList.remove("shake");
+  void board.offsetWidth;
+  board.classList.add("shake");
+  floatText(b, "-2초", "var(--bad)");
+  setMsg("다른 집!", "남은 짝 " + (8 - found) + "쌍", true);
+  drawHud();
+  if (time <= 0) { gameOver(); return; }
+  var pair = wrong;
+  later(function () { if (wrong === pair) hideWrong(); }, 550);
+}
+
+function clearRound() {
+  state = "clear";
+  banner.textContent = round + "라운드 통과!";
+  banner.hidden = false;
+  setMsg("다음은 더 짧게 보여 준다", fmt(peekTime(round + 1)) + "초만 보입니다");
+  later(function () {
+    cards.forEach(function (c) { c.el.classList.remove("hit"); flip(c, false); });
+    later(function () { round++; startRound(); }, 250);
+  }, 800);
+}
+
+function store() {
+  try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {}
+}
+function drawBest() {
+  $("best").textContent = "최고 " + Math.floor(save.p / 8) + "라운드";
+}
+
+function gameOver() {
+  state = "over";
+  gen++;
+  time = 0;
+  overAt = Date.now();
+  board.classList.remove("shake");
+
+  // 못 맞춘 집은 빨간 테두리로, 맞춘 집은 흐리게
+  var missed = [];
+  cards.forEach(function (c) {
+    c.el.classList.remove("miss", "hit");
+    flip(c, true);
+    c.el.classList.add(c.hit ? "done" : "left");
+    if (!c.hit && missed.indexOf(HOUSES[c.kind].name) < 0) missed.push(HOUSES[c.kind].name);
+  });
+
+  var cleared = round - 1;
+  var left = 8 - found;
+  var prev = save.p;
+  var bestRound = Math.floor(prev / 8);
+  var record = total > prev;
+  if (record) { save.p = total; store(); }
+  drawBest();
+  drawHud();
+
+  var main, gap;
+  if (left <= 2) main = "딱 " + left + "쌍 남았었다!";
+  else if (record && prev > 0) main = "신기록! " + cleared + "라운드";
+  else main = cleared + "라운드 통과";
+
+  if (record) gap = prev > 0 ? "이전 기록보다 " + (total - prev) + "쌍 더" : "첫 기록 " + total + "쌍";
+  else if (bestRound > cleared) gap = "최고까지 " + (bestRound - cleared) + "라운드!";
+  else if (prev > total) gap = "최고까지 " + (prev - total) + "쌍!";
+  else gap = "최고와 동점, 1쌍만 더면 신기록!";
+
+  var names = left <= 3 ? "못 찾은 집: " + missed.join(", ") : "못 찾은 짝 " + left + "쌍";
+  setMsg(main, "", left <= 2);
+  var sub = $("sub");
+  var strong = document.createElement("b");
+  strong.textContent = gap;
+  strong.style.cssText = "display:block;color:var(--ink);font-size:17px";
+  sub.appendChild(strong);
+  sub.appendChild(document.createTextNode(cleared + "라운드 · " + names + " · " + save.n + "번째 판"));
+
+  goBtn.textContent = "한 판 더";
+  goBtn.hidden = false;
+  shareBtn.hidden = false;
+  if (keyboard) goBtn.focus({preventScroll:true});
+  goBtn.scrollIntoView({block:"nearest"});
+}
+
+function loop(now) {
+  var dt = Math.min(0.1, (now - last) / 1000 || 0);   // 화면을 벗어나면 멈춘 셈
+  last = now;
+  if (state === "peek") {
+    phaseLeft -= dt;
+    if (phaseLeft <= 0) {
+      cards.forEach(function (c) { flip(c, false); });
+      state = "play";
+      setMsg("찾아라!", "두 장씩 눌러 같은 집 맞추기");
+    }
+    drawHud();
+  } else if (state === "play") {
+    time -= dt;
+    drawHud();
+    if (time <= 0) gameOver();
+  }
+  requestAnimationFrame(loop);
+}
+
+goBtn.addEventListener("click", function () {
+  if (state === "over" && Date.now() - overAt < 400) return;   // 연타하다 넘어가지 않게
+  if (state === "idle" || state === "over") startGame();
+});
+
+shareBtn.addEventListener("click", function () {
+  var text = "같은 집 찾기 " + (round - 1) + "라운드 통과, " + total + "쌍 맞춤. 더 많이 찾을 수 있어?";
+  if (/^https?:/.test(location.protocol)) text += "\n" + location.href;
+  function fallback() {
+    shareText.value = text;
+    shareText.hidden = false;
+    shareBtn.textContent = "아래 글을 길게 눌러 복사하세요";
+    shareText.focus();
+    shareText.select();
+    shareText.scrollIntoView({block:"nearest"});
+  }
+  try {
+    navigator.clipboard.writeText(text).then(function () {
+      shareBtn.textContent = "복사했습니다";
+    }, fallback);
+  } catch (e) {
+    fallback();
+  }
+});
+goBtn.addEventListener("click", function () { shareBtn.textContent = "결과 복사"; });
+
+document.addEventListener("keydown", function () { keyboard = true; });
+document.addEventListener("pointerdown", function () { keyboard = false; });
+
+buildBoard();
+deal();
+cards.forEach(label);
+drawBest();
+drawHud();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

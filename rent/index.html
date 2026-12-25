@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>월세 집 찾기 의뢰서 - 월세 원룸 투룸 | 올림 스튜디오</title>
+<!--seo-->
+<meta name="description" content="원룸·투룸 월세를 찾는 20~30대를 위한 무료 도구. 동네·보증금·월세·관리비 포함 총액을 입력하면 직방·다방·당근에서 찾아 달라고 시킬 요청문을 만들고, 후보 비교, 방문 전 점검표, 중개사에게 물어볼 말을 정리한다. 기기 안에만 저장.">
+<meta name="keywords" content="월세 집 찾기 의뢰서, 원룸, 투룸, 월세, 자취방, 집 구하기, 직방, 다방, 당근, 매물 비교, 사회초년생, 대학생, 무료 앱">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="author" content="올림 스튜디오">
+<meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="올림 스튜디오">
+<meta property="og:title" content="월세 집 찾기 의뢰서 - 올림 스튜디오"><meta property="og:description" content="원룸·투룸 월세를 찾는 20~30대를 위한 무료 도구. 동네·보증금·월세·관리비 포함 총액을 입력하면 직방·다방·당근에서 찾아 달라고 시킬 요청문을 만들고, 후보 비교, 방문 전 점검표, 중개사에게 물어볼 말을 정리한다. 기기 안에만 저장.">
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="월세 집 찾기 의뢰서 - 올림 스튜디오"><meta name="twitter:description" content="원룸·투룸 월세를 찾는 20~30대를 위한 무료 도구. 동네·보증금·월세·관리비 포함 총액을 입력하면 직방·다방·당근에서 찾아 달라고 시킬 요청문을 만들고, 후보 비교, 방문 전 점검표, 중개사에게 물어볼 말을 정리한다. 기기 안에만 저장.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "월세 집 찾기 의뢰서", "description": "원룸·투룸 월세를 찾는 20~30대를 위한 무료 도구. 동네·보증금·월세·관리비 포함 총액을 입력하면 직방·다방·당근에서 찾아 달라고 시킬 요청문을 만들고, 후보 비교, 방문 전 점검표, 중개사에게 물어볼 말을 정리한다. 기기 안에만 저장.", "inLanguage": "ko", "applicationCategory": "LifestyleApplication", "operatingSystem": "Any (web browser)", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "author": {"@type": "Organization", "name": "올림 스튜디오", "url": "https://joongae.com"}, "keywords": "원룸, 투룸, 월세, 자취방, 집 구하기, 직방, 다방, 당근, 매물 비교, 사회초년생, 대학생"}</script>
+
+<meta name="claude:search" content="원룸·투룸 월세를 찾는 사람이 동네, 예산, 조건을 골라 매물 검색 요청문을 만드는 앱이에요. 후보별 한 달 총 비용을 비교하고 방문·계약 점검표와 전화 질문을 챙길 수 있어요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--sign:#FFC928;--sign-deep:#F2A900;--ink:#12203A;--paper:#F5F6F8;--mute:#5C6679;--line:#D8DCE4;--good:#12805C;--bad:#C8372D;}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--ink);color-scheme:light}
+body{font-family:"Noto Sans KR",sans-serif;font-size:15px;line-height:1.55;color:var(--ink);background:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+.app{max-width:460px;margin:0 auto;min-height:100vh;background:var(--paper);padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+header{background:var(--sign);padding:20px 16px 18px;border-bottom:4px solid var(--ink)}
+h1{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:28px;line-height:1.2}
+header p{font-size:13px;margin-top:4px}
+main{padding:16px}
+h2{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:21px;margin-bottom:8px}
+.block{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;min-width:0}
+.label{display:block;font-weight:700;margin-bottom:6px}
+.field{margin-top:14px}
+.field:first-child{margin-top:0}
+.hint{font-size:13px;color:var(--mute);margin-top:6px}
+.warn{font-size:14px;color:var(--bad);font-weight:700;margin-top:8px}
+input[type=text],input[type=date],input[type=url],select,textarea{width:100%;min-width:0;min-height:48px;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{resize:vertical;line-height:1.55}
+input:disabled{background:var(--paper);color:var(--mute)}
+.row{display:flex;gap:8px;align-items:center}
+.row>input{flex:1}
+.unit{flex:none;color:var(--mute);font-weight:500}
+button{font:inherit;color:var(--ink);cursor:pointer;min-height:48px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 6px var(--sign)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips:empty{display:none}
+.chip{background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 16px;font-weight:500;min-width:56px}
+.chip[aria-pressed=true]{background:var(--sign);border-color:var(--ink);font-weight:700}
+.chip.avoid[aria-pressed=true]{background:var(--ink);color:#fff}
+.chip.area{background:var(--paper);border-color:var(--ink)}
+.big{display:block;width:100%;min-height:58px;background:var(--sign);border:2px solid var(--ink);border-radius:14px;font-family:"Black Han Sans",sans-serif;font-size:21px;box-shadow:0 5px 0 var(--ink);margin:6px 0 18px;transition:transform .08s,box-shadow .08s}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:6px 14px;font-weight:700}
+.btn.solid{background:var(--ink);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.danger.armed{background:var(--bad);color:#fff}
+.wide{width:100%}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.card-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.card-top h3{font-size:17px;line-height:1.4;padding-top:10px;min-width:0}
+.star{flex:none;min-width:64px}
+.star[aria-pressed=true]{background:var(--sign)}
+.total{font-family:"Black Han Sans",sans-serif;font-size:34px;line-height:1.2;margin-top:6px}
+.total small{font-family:"Noto Sans KR",sans-serif;font-size:13px;color:var(--mute);display:block}
+.meta{font-size:14px;margin-top:4px}
+.over{color:var(--bad);font-weight:700}
+.fit{color:var(--good);font-weight:700}
+.link{font-size:13px;color:var(--mute);background:var(--paper);border-radius:8px;padding:8px 10px;margin-top:8px;word-break:break-all}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.actions .btn{flex:1 1 auto}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 4px;text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:500;font-size:13px}
+th:first-child{width:28%}
+thead th{color:var(--ink);font-weight:700;font-size:14px}
+td.best{color:var(--good);font-weight:700}
+.check{display:flex;gap:12px;align-items:center;min-height:52px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{flex:none;width:26px;height:26px;accent-color:var(--good)}
+.check input:checked+span{color:var(--mute);text-decoration:line-through}
+.group-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.count{font-family:"Black Han Sans",sans-serif;font-size:18px;color:var(--good)}
+ol{padding-left:24px}
+ol li{padding:9px 0;border-bottom:1px solid var(--line)}
+ol li:last-child{border-bottom:0}
+.note{font-size:13px;color:var(--mute);margin-top:4px;text-align:center}
+.fallback{margin-top:10px}
+nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:460px;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:3px solid var(--ink);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{min-height:62px;border:0;background:transparent;font-weight:700;font-size:14px;color:var(--mute)}
+nav button[aria-selected=true]{background:var(--sign);color:var(--ink)}
+nav button:focus-visible{outline-offset:-6px;box-shadow:none}
+#toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;font-size:14px;width:max-content;max-width:90%;text-align:center;z-index:10;pointer-events:none;opacity:0;transition:opacity .2s}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<a class="ollim-link ollim-top" href="https://joongae.com" target="_blank" rel="noopener">만든 곳 올림 스튜디오 · 중개사 앱 중개플러스 ▸</a>
+<header>
+  <h1>월세 집 찾기 의뢰서</h1>
+  <p>조건을 고르고, 후보를 비교하고, 놓치지 말고 확인해요. 적은 내용은 이 기기에만 저장돼요.</p>
+</header>
+<main>
+
+<section id="tab-req" role="tabpanel" aria-labelledby="t-req">
+  <div class="block">
+    <div class="field">
+      <label class="label" for="areaDraft">찾는 동네</label>
+      <div class="row">
+        <input type="text" id="areaDraft" autocomplete="off" enterkeyhint="done">
+        <button type="button" class="btn solid" id="areaAdd">추가</button>
+      </div>
+      <div class="chips" id="areaList"></div>
+      <p class="hint">여러 곳이면 하나씩 추가해 주세요.</p>
+    </div>
+    <div class="field">
+      <span class="label">방 형태</span>
+      <div class="chips" data-multi="rooms"></div>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="field">
+      <label class="label" for="deposit">보증금 상한</label>
+      <div class="row"><input type="text" id="deposit" inputmode="numeric" data-num autocomplete="off"><span class="unit">만원</span></div>
+      <div class="chips" id="depQuick"></div>
+    </div>
+    <div class="field">
+      <label class="label" for="rent">월세 상한</label>
+      <div class="row"><input type="text" id="rent" inputmode="decimal" data-num autocomplete="off"><span class="unit">만원</span></div>
+    </div>
+    <div class="field">
+      <label class="label" for="total">관리비 포함 한 달 총액 상한</label>
+      <div class="row"><input type="text" id="total" inputmode="decimal" data-num autocomplete="off"><span class="unit">만원</span></div>
+      <p class="warn" id="moneyWarn" hidden>월세 상한이 총액 상한보다 커요. 한 번 확인해 주세요.</p>
+    </div>
+    <div class="field">
+      <label class="label" for="moveDate">입주 시기</label>
+      <div class="row">
+        <input type="date" id="moveDate">
+        <button type="button" class="chip" id="moveNow" aria-pressed="false">즉시</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="field">
+      <span class="label">꼭 있어야 할 것</span>
+      <div class="chips" data-multi="must"></div>
+    </div>
+    <div class="field">
+      <span class="label">피하고 싶은 것</span>
+      <div class="chips" data-multi="avoid"></div>
+    </div>
+    <div class="field">
+      <span class="label">찾을 곳</span>
+      <div class="chips" data-multi="sites"></div>
+    </div>
+    <div class="field">
+      <label class="label" for="memo">한 줄 메모</label>
+      <input type="text" id="memo" autocomplete="off">
+    </div>
+  </div>
+
+  <p class="warn" id="reqWarn" role="alert" hidden></p>
+  <button type="button" class="big" id="make">의뢰문 만들기</button>
+  <div class="block" id="outBox" hidden>
+    <h2>완성된 의뢰문</h2>
+    <textarea id="out" rows="18" readonly aria-label="완성된 의뢰문"></textarea>
+    <button type="button" class="big" id="copyReq">복사</button>
+    <p class="hint">AI 비서 대화창에 붙여 넣으면 돼요.</p>
+  </div>
+</section>
+
+<section id="tab-cand" role="tabpanel" aria-labelledby="t-cand" hidden>
+  <button type="button" class="big" id="openForm">후보 추가하기</button>
+  <form class="block" id="candForm" novalidate hidden>
+    <h2 id="formTitle">새 후보</h2>
+    <div class="field"><label class="label" for="c-name">이름이나 동네</label><input type="text" id="c-name" autocomplete="off"></div>
+    <div class="field two">
+      <div><label class="label" for="c-deposit">보증금(만원)</label><input type="text" id="c-deposit" inputmode="numeric" data-num autocomplete="off"></div>
+      <div><label class="label" for="c-rent">월세(만원)</label><input type="text" id="c-rent" inputmode="decimal" data-num autocomplete="off"></div>
+    </div>
+    <div class="field two">
+      <div><label class="label" for="c-fee">관리비(만원)</label><input type="text" id="c-fee" inputmode="decimal" data-num autocomplete="off"></div>
+      <div><label class="label" for="c-floor">층</label><input type="text" id="c-floor" autocomplete="off"></div>
+    </div>
+    <div class="field"><label class="label" for="c-link">링크 주소 (선택)</label><input type="url" id="c-link" inputmode="url" autocomplete="off"></div>
+    <div class="field">
+      <label class="label" for="c-rate">보증금 대출 연 이율 % (선택)</label>
+      <input type="text" id="c-rate" inputmode="decimal" data-num autocomplete="off">
+      <p class="hint">보증금 전액을 빌린 것으로 계산해요.</p>
+    </div>
+    <p class="warn" id="candWarn" role="alert" hidden></p>
+    <div class="two field">
+      <button type="button" class="btn" id="cancelForm">닫기</button>
+      <button type="submit" class="btn solid">저장</button>
+    </div>
+  </form>
+
+  <div class="block" id="compareBox" hidden></div>
+
+  <div id="listTools">
+    <div class="two">
+      <button type="button" class="chip" data-sort="cost">총 비용 낮은 순</button>
+      <button type="button" class="chip" data-sort="star">별표 먼저</button>
+    </div>
+    <button type="button" class="btn solid wide" id="compareBtn" style="margin:8px 0 12px"></button>
+  </div>
+  <div id="candList"></div>
+</section>
+
+<section id="tab-check" role="tabpanel" aria-labelledby="t-check" hidden>
+  <div class="block">
+    <label class="label" for="checkSel">어느 집을 점검하나요?</label>
+    <select id="checkSel"></select>
+    <p class="hint">체크한 내용은 후보마다 따로 저장돼요.</p>
+  </div>
+  <div id="checkList"></div>
+</section>
+
+<section id="tab-ask" role="tabpanel" aria-labelledby="t-ask" hidden>
+  <div class="block">
+    <h2>전화로 물어볼 말</h2>
+    <ol id="askList"></ol>
+  </div>
+  <button type="button" class="big" id="copyAsk">질문 12개 복사</button>
+  <div id="askFallback" class="fallback" hidden><textarea rows="14" readonly aria-label="질문 전체"></textarea></div>
+  <p class="note">점검 순서를 정리한 것이고 법률·투자 조언이 아니에요. 최종 판단은 계약서와 공식 서류로 확인해요</p>
+</section>
+
+</main>
+<a class="ollim-link ollim-end" href="https://joongae.com" target="_blank" rel="noopener">만든 곳 올림 스튜디오 · 중개사 앱 중개플러스 ▸</a></div>
+
+<nav role="tablist" aria-label="화면">
+  <button type="button" role="tab" id="t-req" data-tab="req" aria-selected="true">의뢰서</button>
+  <button type="button" role="tab" id="t-cand" data-tab="cand" aria-selected="false">후보</button>
+  <button type="button" role="tab" id="t-check" data-tab="check" aria-selected="false">점검표</button>
+  <button type="button" role="tab" id="t-ask" data-tab="ask" aria-selected="false">물어볼 말</button>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+var KEY = "rent-request-v1";
+var OPTIONS = {
+  rooms: ["원룸","1.5룸","투룸"],
+  must: ["세탁기","에어컨","냉장고","엘리베이터","주차","베란다","분리형 주방","반려동물"],
+  avoid: ["반지하","옥탑","1층","언덕길","위반건축물 표시"],
+  sites: ["직방","다방","당근"]
+};
+var CHECKS = [
+  {title:"방문 전", items:[
+    ["b1","한 달 총액(월세+관리비)이 예산 안인지 계산하기"],
+    ["b2","아직 계약할 수 있는 방인지 확인하기"],
+    ["b3","사진과 설명이 같은 방을 가리키는지 보기"],
+    ["b4","지도로 역·정류장까지 길과 언덕 살펴보기"],
+    ["b5","물어볼 말 챙기고 줄자·휴대폰 충전기 준비하기"]
+  ]},
+  {title:"방문 중", items:[
+    ["v1","수압·온수"],
+    ["v2","곰팡이·결로 자국"],
+    ["v3","창 방향·채광"],
+    ["v4","옆집·복도 소리"],
+    ["v5","에어컨·보일러 작동"],
+    ["v6","콘센트·인터넷 단자"],
+    ["v7","현관 보안(도어락·CCTV)"],
+    ["v8","쓰레기 배출·분리수거 위치"],
+    ["v9","관리비에 포함된 항목"]
+  ]},
+  {title:"계약 전", items:[
+    ["c1","등기부를 직접 떼어 소유자와 빚(근저당 등) 확인하기"],
+    ["c2","건축물대장에서 위반건축물 표시가 있는지 보기"],
+    ["c3","집주인과 계약하는 사람이 같은지 신분증으로 확인하기(대리인이면 위임 서류 확인)"],
+    ["c4","보증금 반환 안전장치(보증 가입 가능 여부 등) 알아보기"],
+    ["c5","전입신고·확정일자를 어떤 순서로 언제 할지 주민센터나 공식 안내에서 확인하기"],
+    ["c6","특약 문구를 말로만 듣지 말고 받아 적어 계약서에 넣기"],
+    ["c7","원상복구 범위 정하고 입주 전 상태를 사진으로 남기기"]
+  ]}
+];
+var QUESTIONS = [
+  "지금도 계약할 수 있는 방인가요?",
+  "관리비는 얼마이고, 어떤 항목이 포함되나요?",
+  "전기·가스·수도·인터넷 요금은 따로 내나요?",
+  "입주는 언제부터 할 수 있나요?",
+  "계약 기간은 얼마이고, 중간에 나가게 되면 어떻게 하나요?",
+  "보증금은 언제, 어떤 방식으로 돌려받나요?",
+  "등기부에 근저당 같은 빚이 잡혀 있나요?",
+  "건축물대장에 위반건축물로 표시된 곳은 아닌가요?",
+  "전입신고와 확정일자를 받는 데 문제가 없나요?",
+  "옵션 가전이나 보일러가 고장 나면 수리비는 누가 내나요?",
+  "주차나 반려동물이 되나요? 추가 비용이 있나요?",
+  "중개 보수와 그 밖에 따로 드는 비용은 얼마인가요?"
+];
+
+/* ---------- 저장 ---------- */
+function defaults(){
+  return {
+    req:{areas:[],areaDraft:"",rooms:[],deposit:"",rent:"",total:"",moveNow:false,moveDate:"",must:[],avoid:[],sites:OPTIONS.sites.slice(),memo:""},
+    cands:[], sort:"cost", checks:{}, checkSel:"common"
+  };
+}
+function load(){
+  var s = defaults();
+  try{
+    var raw = JSON.parse(localStorage.getItem(KEY));
+    if(raw && typeof raw === "object"){
+      Object.keys(s.req).forEach(function(k){
+        var v = raw.req ? raw.req[k] : undefined;
+        if(v !== undefined && typeof v === typeof s.req[k] && Array.isArray(v) === Array.isArray(s.req[k])) s.req[k] = v;
+      });
+      if(Array.isArray(raw.cands)) s.cands = raw.cands.filter(function(c){ return c && c.id; });
+      if(raw.sort === "star") s.sort = "star";
+      if(raw.checks && typeof raw.checks === "object") s.checks = raw.checks;
+      if(typeof raw.checkSel === "string") s.checkSel = raw.checkSel;
+    }
+  }catch(e){}
+  return s;
+}
+var state = load();
+var saveFailed = false;
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch(e){
+    if(!saveFailed){ saveFailed = true; toast("이 브라우저에는 저장이 안 돼요. 창을 닫기 전에 복사해 주세요."); }
+  }
+}
+
+/* ---------- 도우미 ---------- */
+function $(id){ return document.getElementById(id); }
+function all(sel){ return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(m){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m];
+  });
+}
+function num(v){
+  var t = String(v == null ? "" : v).replace(/,/g,"").trim();
+  if(t === "" || t === ".") return null;
+  var n = Number(t);
+  return isFinite(n) && n >= 0 ? n : null;
+}
+function fmt(n){ return n.toLocaleString("ko-KR",{maximumFractionDigits:1}); }
+function won(v){ var n = num(v); return n === null ? "미입력" : fmt(n) + "만원"; }
+
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast");
+  t.textContent = msg;
+  t.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("on"); t.textContent = ""; }, 2600);
+}
+function copyText(text, onFail){
+  function ok(){ toast("복사했어요"); }
+  function fail(){ onFail(); toast("글을 길게 눌러 복사해 주세요"); }
+  try{ navigator.clipboard.writeText(text).then(ok, fail); }
+  catch(e){ fail(); }
+}
+function selectAll(area){
+  try{ area.focus(); area.select(); area.setSelectionRange(0, area.value.length); }catch(e){}
+}
+
+/* 숫자 칸은 숫자와 소수점만 받기 (아래 저장 처리보다 먼저 등록) */
+all("input[data-num]").forEach(function(el){
+  el.addEventListener("input", function(){
+    var v = el.value.replace(/[^0-9.]/g,"");
+    if(el.getAttribute("inputmode") === "numeric") v = v.replace(/\./g,"");
+    var dot = v.indexOf(".");
+    if(dot >= 0) v = v.slice(0,dot+1) + v.slice(dot+1).replace(/\./g,"");
+    if(v !== el.value) el.value = v;
+  });
+});
+
+/* ---------- 탭 ---------- */
+function showTab(name){
+  all("nav button").forEach(function(b){ b.setAttribute("aria-selected", String(b.dataset.tab === name)); });
+  ["req","cand","check","ask"].forEach(function(n){ $("tab-"+n).hidden = n !== name; });
+  if(name === "cand") renderCands();
+  if(name === "check") renderChecks();
+  window.scrollTo(0,0);
+}
+all("nav button").forEach(function(b){
+  b.addEventListener("click", function(){ showTab(b.dataset.tab); });
+});
+
+/* ---------- 의뢰서 ---------- */
+function reqChanged(){
+  save();
+  var r = state.req, rent = num(r.rent), total = num(r.total);
+  $("moneyWarn").hidden = !(rent !== null && total !== null && rent > total);
+  $("reqWarn").hidden = true;
+  if(!$("outBox").hidden) $("out").value = buildRequest();
+}
+function renderAreas(){
+  $("areaList").innerHTML = state.req.areas.map(function(a,i){
+    return '<button type="button" class="chip area" data-i="'+i+'" aria-label="'+esc(a)+' 빼기">'+esc(a)+' ✕</button>';
+  }).join("");
+}
+function addArea(){
+  var v = $("areaDraft").value.trim();
+  if(!v) return;
+  if(state.req.areas.indexOf(v) < 0) state.req.areas.push(v);
+  $("areaDraft").value = state.req.areaDraft = "";
+  renderAreas(); reqChanged();
+}
+$("areaAdd").addEventListener("click", addArea);
+$("areaDraft").addEventListener("keydown", function(e){
+  if(e.key === "Enter" && !e.isComposing){ e.preventDefault(); addArea(); }
+});
+$("areaList").addEventListener("click", function(e){
+  var b = e.target.closest("button");
+  if(!b) return;
+  state.req.areas.splice(Number(b.dataset.i),1);
+  renderAreas(); reqChanged();
+});
+
+all("[data-multi]").forEach(function(box){
+  var key = box.dataset.multi;
+  OPTIONS[key].forEach(function(label){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = key === "avoid" ? "chip avoid" : "chip";
+    b.textContent = label;
+    b.setAttribute("aria-pressed", String(state.req[key].indexOf(label) >= 0));
+    b.addEventListener("click", function(){
+      var list = state.req[key], i = list.indexOf(label);
+      if(i >= 0) list.splice(i,1); else list.push(label);
+      b.setAttribute("aria-pressed", String(i < 0));
+      reqChanged();
+    });
+    box.appendChild(b);
+  });
+});
+
+function syncDepositChips(){
+  all("#depQuick button").forEach(function(b){
+    b.setAttribute("aria-pressed", String(num(state.req.deposit) === Number(b.dataset.v)));
+  });
+}
+[500,1000,2000,3000].forEach(function(v){
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.dataset.v = v; b.textContent = fmt(v);
+  b.addEventListener("click", function(){
+    state.req.deposit = $("deposit").value = String(v);
+    syncDepositChips(); reqChanged();
+  });
+  $("depQuick").appendChild(b);
+});
+
+["areaDraft","deposit","rent","total","moveDate","memo"].forEach(function(id){
+  $(id).value = state.req[id];
+  $(id).addEventListener("input", function(){
+    state.req[id] = $(id).value;
+    if(id === "deposit") syncDepositChips();
+    reqChanged();
+  });
+});
+function syncMove(){
+  $("moveNow").setAttribute("aria-pressed", String(state.req.moveNow));
+  $("moveDate").disabled = state.req.moveNow;
+}
+$("moveNow").addEventListener("click", function(){
+  state.req.moveNow = !state.req.moveNow;
+  syncMove(); reqChanged();
+});
+
+function ordered(key){
+  return OPTIONS[key].filter(function(o){ return state.req[key].indexOf(o) >= 0; });
+}
+function areasNow(){
+  var list = state.req.areas.slice(), d = state.req.areaDraft.trim();
+  if(d && list.indexOf(d) < 0) list.push(d);
+  return list;
+}
+function buildRequest(){
+  var r = state.req, lines = ["월세 집을 찾아 주세요.", "", "[조건]"];
+  function add(label, value){ if(value) lines.push("- " + label + ": " + value); }
+  function limit(v){ var n = num(v); return n === null ? "" : fmt(n) + "만원 이하"; }
+  add("동네", areasNow().join(", "));
+  add("방 형태", ordered("rooms").join(", "));
+  add("보증금", limit(r.deposit));
+  add("월세", limit(r.rent));
+  add("관리비 포함 한 달 총액", limit(r.total));
+  var when = "";
+  if(r.moveNow) when = "즉시 입주";
+  else if(r.moveDate){
+    var p = r.moveDate.split("-");
+    when = Number(p[0]) + "년 " + Number(p[1]) + "월 " + Number(p[2]) + "일 입주 희망";
+  }
+  add("입주 시기", when);
+  add("꼭 있어야 할 것", ordered("must").join(", "));
+  add("피하고 싶은 것", ordered("avoid").join(", "));
+  add("메모", r.memo.trim());
+  var sites = ordered("sites");
+  lines.push("", "[찾을 곳]", sites.length ? sites.join(", ") : "직방, 다방, 당근");
+  lines.push("", "[정리 방법]",
+    "찾은 매물마다 보증금·월세·관리비 포함 항목·층·크기·사진 수·링크, 방문 전 확인할 점 한 가지를 표로 정리해 주세요.",
+    "확인되지 않는 값은 '확인 필요'라고 적어 주세요.",
+    "누구에게 연락하거나 양식을 내지 말 것.");
+  return lines.join("\n");
+}
+$("make").addEventListener("click", function(){
+  if(!areasNow().length){
+    $("reqWarn").textContent = "찾는 동네를 한 곳 이상 적어 주세요.";
+    $("reqWarn").hidden = false;
+    $("areaDraft").focus();
+    return;
+  }
+  $("reqWarn").hidden = true;
+  $("out").value = buildRequest();
+  $("outBox").hidden = false;
+  $("outBox").scrollIntoView({block:"start"});
+});
+$("copyReq").addEventListener("click", function(){
+  copyText($("out").value, function(){ selectAll($("out")); });
+});
+
+/* ---------- 후보 ---------- */
+var editingId = null;
+var picked = [];
+var comparing = false;
+var FIELDS = ["name","deposit","rent","fee","floor","link","rate"];
+
+function findCand(id){ return state.cands.filter(function(c){ return c.id === id; })[0]; }
+function monthly(c){
+  var rent = num(c.rent);
+  return rent === null ? null : rent + (num(c.fee) || 0);
+}
+function withInterest(c){
+  var base = monthly(c), rate = num(c.rate), dep = num(c.deposit);
+  if(base === null || rate === null || dep === null) return null;
+  return base + dep * rate / 100 / 12;
+}
+function openForm(c){
+  editingId = c ? c.id : null;
+  $("formTitle").textContent = c ? "후보 고치기" : "새 후보";
+  FIELDS.forEach(function(f){ $("c-"+f).value = c ? (c[f] || "") : ""; });
+  $("candWarn").hidden = true;
+  $("candForm").hidden = false;
+  $("openForm").hidden = true;
+  $("candForm").scrollIntoView({block:"start"});
+}
+function closeForm(){
+  editingId = null;
+  $("candForm").hidden = true;
+  $("openForm").hidden = false;
+}
+$("openForm").addEventListener("click", function(){ openForm(null); $("c-name").focus(); });
+$("cancelForm").addEventListener("click", closeForm);
+$("candForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var data = {};
+  FIELDS.forEach(function(f){ data[f] = $("c-"+f).value.trim(); });
+  if(!data.name){
+    $("candWarn").textContent = "이름이나 동네를 적어 주세요.";
+    $("candWarn").hidden = false;
+    $("c-name").focus();
+    return;
+  }
+  var target = editingId && findCand(editingId);
+  if(target) FIELDS.forEach(function(f){ target[f] = data[f]; });
+  else{
+    data.id = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+    data.star = false;
+    state.cands.push(data);
+  }
+  save(); closeForm(); renderCands();
+  toast("저장했어요");
+});
+
+function limitNote(c){
+  var r = state.req, over = [];
+  function check(label, value, max){
+    if(value !== null && num(max) !== null && value > num(max)) over.push(label);
+  }
+  check("보증금", num(c.deposit), r.deposit);
+  check("월세", num(c.rent), r.rent);
+  check("총액", monthly(c), r.total);
+  if(over.length) return '<p class="meta over">상한 넘음: ' + over.join(", ") + '</p>';
+  if(num(r.total) !== null && monthly(c) !== null && num(c.fee) !== null) return '<p class="meta fit">총액 상한 안이에요</p>';
+  return "";
+}
+function sortedCands(){
+  return state.cands.slice().sort(function(a,b){
+    if(state.sort === "star" && !!a.star !== !!b.star) return a.star ? -1 : 1;
+    var x = monthly(a), y = monthly(b);
+    if(x === null) return y === null ? 0 : 1;
+    if(y === null) return -1;
+    return x - y;
+  });
+}
+function cardHtml(c){
+  var base = monthly(c), inc = withInterest(c), on = picked.indexOf(c.id) >= 0;
+  var h = '<article class="block" data-id="'+esc(c.id)+'">';
+  h += '<div class="card-top"><h3>'+esc(c.name)+'</h3><button type="button" class="btn star" data-act="star" aria-pressed="'+!!c.star+'" aria-label="별표">'+(c.star?"★":"☆")+'</button></div>';
+  h += '<p class="total"><small>한 달 총 비용 (월세+관리비)</small>'+(base === null ? "월세 미입력" : fmt(base)+"만원")+'</p>';
+  if(base !== null && num(c.fee) === null) h += '<p class="meta over">관리비를 몰라서 월세만 더했어요</p>';
+  if(inc !== null){
+    h += '<p class="meta"><b>이자 포함 월 비용 '+fmt(inc)+'만원</b></p>';
+    h += '<p class="hint">월세 + 관리비 + (보증금 × 연 '+fmt(num(c.rate))+'% ÷ 12), 보증금 전액을 빌린 경우예요.</p>';
+  }
+  h += '<p class="meta">보증금 '+won(c.deposit)+' · 월세 '+won(c.rent)+' · 관리비 '+won(c.fee)+(c.floor ? ' · 층 '+esc(c.floor) : '')+'</p>';
+  h += limitNote(c);
+  if(c.link) h += '<p class="link">'+esc(c.link)+'</p>';
+  h += '<div class="actions">';
+  h += '<button type="button" class="btn'+(on?" solid":"")+'" data-act="pick" aria-pressed="'+on+'">'+(on?"비교에 담음":"비교 담기")+'</button>';
+  if(c.link) h += '<button type="button" class="btn" data-act="link">링크 복사</button>';
+  h += '<button type="button" class="btn" data-act="check">점검하기</button>';
+  h += '<button type="button" class="btn" data-act="edit">수정</button>';
+  h += '<button type="button" class="btn danger" data-act="del">삭제</button>';
+  return h + '</div></article>';
+}
+function renderCompare(){
+  var box = $("compareBox");
+  if(!comparing || picked.length !== 2){ box.hidden = true; box.innerHTML = ""; return; }
+  var a = findCand(picked[0]), b = findCand(picked[1]);
+  function row(label, va, vb, na, nb){
+    var both = na !== undefined && na !== null && nb !== null;
+    return '<tr><th scope="row">'+label+'</th><td'+(both && na < nb ? ' class="best"' : '')+'>'+va+'</td><td'+(both && nb < na ? ' class="best"' : '')+'>'+vb+'</td></tr>';
+  }
+  function money(n){ return n === null ? "-" : fmt(n)+"만원"; }
+  function done(c){
+    var m = state.checks[c.id] || {}, total = 0, n = 0;
+    CHECKS.forEach(function(g){ g.items.forEach(function(it){ total++; if(m[it[0]]) n++; }); });
+    return n + " / " + total;
+  }
+  var h = '<h2>나란히 보기</h2><table><thead><tr><th><span aria-hidden="true"></span></th><th scope="col">'+esc(a.name)+'</th><th scope="col">'+esc(b.name)+'</th></tr></thead><tbody>';
+  var fa = num(a.fee) === null ? " (관리비 빠짐)" : "", fb = num(b.fee) === null ? " (관리비 빠짐)" : "";
+  var cmp = !fa && !fb;
+  h += row("총 비용", money(monthly(a))+fa, money(monthly(b))+fb, cmp ? monthly(a) : null, cmp ? monthly(b) : null);
+  h += row("이자 포함", money(withInterest(a))+fa, money(withInterest(b))+fb, cmp ? withInterest(a) : null, cmp ? withInterest(b) : null);
+  h += row("보증금", won(a.deposit), won(b.deposit), num(a.deposit), num(b.deposit));
+  h += row("월세", won(a.rent), won(b.rent), num(a.rent), num(b.rent));
+  h += row("관리비", won(a.fee), won(b.fee), num(a.fee), num(b.fee));
+  h += row("층", esc(a.floor || "-"), esc(b.floor || "-"));
+  h += row("점검 완료", done(a), done(b));
+  h += '</tbody></table><button type="button" class="btn wide" id="closeCompare" style="margin-top:12px">비교 닫기</button>';
+  box.innerHTML = h;
+  box.hidden = false;
+  $("closeCompare").addEventListener("click", function(){ comparing = false; picked = []; renderCands(); });
+}
+function renderCands(){
+  picked = picked.filter(findCand);
+  var has = state.cands.length > 0;
+  $("listTools").hidden = !has;
+  $("candList").innerHTML = has ? sortedCands().map(cardHtml).join("")
+    : '<div class="block"><p>아직 후보가 없어요. 마음에 드는 방을 찾으면 여기에 담아 주세요.</p></div>';
+  all("[data-sort]").forEach(function(b){ b.setAttribute("aria-pressed", String(b.dataset.sort === state.sort)); });
+  $("compareBtn").disabled = picked.length !== 2;
+  $("compareBtn").textContent = picked.length === 2 ? "두 곳 비교하기" : "비교할 두 곳을 담아 주세요 (" + picked.length + "/2)";
+  renderCompare();
+}
+all("[data-sort]").forEach(function(b){
+  b.addEventListener("click", function(){ state.sort = b.dataset.sort; save(); renderCands(); });
+});
+$("compareBtn").addEventListener("click", function(){
+  comparing = true;
+  renderCompare();
+  $("compareBox").scrollIntoView({block:"start"});
+});
+function refocus(id, act){
+  var el = document.querySelector('#candList [data-id="'+id+'"] [data-act="'+act+'"]');
+  if(el) el.focus({preventScroll:true});
+}
+$("candList").addEventListener("click", function(e){
+  var btn = e.target.closest("button[data-act]");
+  if(!btn) return;
+  var card = btn.closest("[data-id]"), id = card.dataset.id, c = findCand(id), act = btn.dataset.act;
+  if(!c) return;
+  if(act === "star"){
+    c.star = !c.star; save(); renderCands(); refocus(id, act);
+  }else if(act === "pick"){
+    var i = picked.indexOf(id);
+    if(i >= 0) picked.splice(i,1);
+    else if(picked.length >= 2){ toast("비교는 두 곳까지예요. 하나를 먼저 빼 주세요."); return; }
+    else picked.push(id);
+    if(picked.length !== 2) comparing = false;
+    renderCands(); refocus(id, act);
+  }else if(act === "link"){
+    copyText(c.link, function(){
+      var area = card.querySelector("textarea");
+      if(!area){
+        area = document.createElement("textarea");
+        area.className = "fallback"; area.readOnly = true; area.rows = 3; area.value = c.link;
+        area.setAttribute("aria-label","링크 주소");
+        card.appendChild(area);
+      }
+      selectAll(area);
+    });
+  }else if(act === "check"){
+    state.checkSel = id; save(); showTab("check");
+  }else if(act === "edit"){
+    openForm(c);
+  }else if(act === "del"){
+    if(!btn.classList.contains("armed")){
+      btn.classList.add("armed");
+      btn.textContent = "한 번 더 누르면 삭제";
+      setTimeout(function(){ btn.classList.remove("armed"); btn.textContent = "삭제"; }, 3000);
+      return;
+    }
+    state.cands = state.cands.filter(function(x){ return x.id !== id; });
+    delete state.checks[id];
+    if(state.checkSel === id) state.checkSel = "common";
+    if(editingId === id) closeForm();
+    if(picked.indexOf(id) >= 0) comparing = false;
+    save(); renderCands(); toast("삭제했어요");
+  }
+});
+
+/* ---------- 점검표 ---------- */
+function renderChecks(){
+  if(state.checkSel !== "common" && !findCand(state.checkSel)) state.checkSel = "common";
+  $("checkSel").innerHTML = '<option value="common">후보 정하지 않음</option>' + state.cands.map(function(c){
+    return '<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>';
+  }).join("");
+  $("checkSel").value = state.checkSel;
+  var marks = state.checks[state.checkSel] || {};
+  $("checkList").innerHTML = CHECKS.map(function(g,gi){
+    var n = g.items.filter(function(it){ return marks[it[0]]; }).length;
+    return '<div class="block"><div class="group-head"><h2>'+g.title+'</h2><span class="count" data-g="'+gi+'">'+n+' / '+g.items.length+'</span></div>' +
+      g.items.map(function(it){
+        return '<label class="check"><input type="checkbox" data-k="'+it[0]+'"'+(marks[it[0]]?" checked":"")+'><span>'+it[1]+'</span></label>';
+      }).join("") + '</div>';
+  }).join("");
+}
+$("checkSel").addEventListener("change", function(){
+  state.checkSel = $("checkSel").value; save(); renderChecks();
+});
+$("checkList").addEventListener("change", function(e){
+  var k = e.target.dataset.k;
+  if(!k) return;
+  var marks = state.checks[state.checkSel] || (state.checks[state.checkSel] = {});
+  marks[k] = e.target.checked;
+  save();
+  CHECKS.forEach(function(g,gi){
+    var n = g.items.filter(function(it){ return marks[it[0]]; }).length;
+    document.querySelector('.count[data-g="'+gi+'"]').textContent = n + " / " + g.items.length;
+  });
+});
+
+/* ---------- 물어볼 말 ---------- */
+$("askList").innerHTML = QUESTIONS.map(function(q){ return "<li>"+q+"</li>"; }).join("");
+$("copyAsk").addEventListener("click", function(){
+  var text = QUESTIONS.map(function(q,i){ return (i+1) + ". " + q; }).join("\n");
+  copyText(text, function(){
+    var area = $("askFallback").querySelector("textarea");
+    area.value = text;
+    $("askFallback").hidden = false;
+    selectAll(area);
+  });
+});
+
+/* ---------- 시작 ---------- */
+renderAreas();
+syncDepositChips();
+syncMove();
+reqChanged();
+})();
+</script>
+<!--ollim-link-->
+<style>.ollim-link{display:block;align-self:stretch;width:100%;flex:none;text-align:center;font:700 13px/1.5 "Noto Sans KR",system-ui,sans-serif;text-decoration:none;padding:4px 8px}
+.ollim-top{background:#12203A;color:#FFC928;min-height:28px}
+.ollim-end{margin:10px auto 70px;color:#5C6679;text-decoration:underline;min-height:44px;padding:10px 8px}
+.ollim-link:focus-visible{outline:3px solid #FFC928;outline-offset:-3px}</style>
+</body>
+</html>

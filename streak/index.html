@@ -140,6 +140,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
 </head>
 <body>
 <main class="app">
+<a class="ollim-link ollim-top" href="https://joongae.com" target="_blank" rel="noopener">만든 곳 올림 스튜디오 · 중개사 앱 중개플러스 ▸</a>
 
   <section class="scr on" id="s-start" aria-label="시작">
     <div class="hero">
@@ -193,7 +194,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
       <div class="toast" id="toast" role="status"></div>
       <div class="meta num" id="meta"></div>
     </div>
-  </section>
+  <a class="ollim-link ollim-end" href="https://joongae.com" target="_blank" rel="noopener">만든 곳 올림 스튜디오 · 중개사 앱 중개플러스 ▸</a></section>
 
   <div class="judge" id="judge" role="status">
     <div class="verdict" id="verdict"></div>
@@ -501,16 +502,5 @@ $("best").textContent=load("ijib-streak-best")||"아직 없어요";
 .ollim-top{background:#12203A;color:#FFC928;min-height:28px}
 .ollim-end{margin:10px auto 0;color:#5C6679;text-decoration:underline;min-height:44px;padding:10px 8px}
 .ollim-link:focus-visible{outline:3px solid #FFC928;outline-offset:-3px}</style>
-<script>
-(function(){
-  var U="https://joongae.com", T="만든 곳 올림 스튜디오 · 중개사 앱 중개플러스 ▸";
-  function mk(c){var a=document.createElement("a");a.className="ollim-link "+c;a.href=U;a.target="_blank";a.rel="noopener";a.textContent=T;return a;}
-  var host=document.querySelector(".app,#app")||document.body;
-  host.insertBefore(mk("ollim-top"),host.firstChild);
-  var r=document.querySelector("#result .card")||document.querySelector("#result")||document.querySelector("#s-end");
-  if(r) r.appendChild(mk("ollim-end"));
-  try{window.dispatchEvent(new Event("resize"));}catch(e){}
-})();
-</script>
 </body>
 </html>

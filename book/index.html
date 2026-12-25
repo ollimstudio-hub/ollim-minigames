@@ -143,6 +143,7 @@ nav button[aria-current="page"]{color:var(--ink);border-top-color:var(--sign-dee
 </head>
 <body>
 <div class="app">
+<a class="ollim-link ollim-top" href="https://joongae.com" target="_blank" rel="noopener">만든 곳 올림 스튜디오 · 중개사 앱 중개플러스 ▸</a>
   <header class="hero" id="hero">
     <div class="monthbar">
       <button type="button" id="prev" aria-label="이전 달">‹</button>
@@ -219,7 +220,7 @@ nav button[aria-current="page"]{color:var(--ink);border-top-color:var(--sign-dee
     <button type="button" data-tab="set">설정</button>
   </nav>
   <div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button type="button" id="undo">취소</button></div>
-</div>
+<a class="ollim-link ollim-end" href="https://joongae.com" target="_blank" rel="noopener">만든 곳 올림 스튜디오 · 중개사 앱 중개플러스 ▸</a></div>
 
 <script>
 (function(){
@@ -677,16 +678,5 @@ if(!state.budgetSet&&!state.tx.length)toast("월 예산 100만 원으로 시작�
 .ollim-top{background:#12203A;color:#FFC928;min-height:28px}
 .ollim-end{margin:10px auto 0;color:#5C6679;text-decoration:underline;min-height:44px;padding:10px 8px}
 .ollim-link:focus-visible{outline:3px solid #FFC928;outline-offset:-3px}</style>
-<script>
-(function(){
-  var U="https://joongae.com", T="만든 곳 올림 스튜디오 · 중개사 앱 중개플러스 ▸";
-  function mk(c){var a=document.createElement("a");a.className="ollim-link "+c;a.href=U;a.target="_blank";a.rel="noopener";a.textContent=T;return a;}
-  var host=document.querySelector(".app,#app")||document.body;
-  host.insertBefore(mk("ollim-top"),host.firstChild);
-  var r=document.querySelector("#result .card")||document.querySelector("#result")||document.querySelector("#s-end");
-  if(r) r.appendChild(mk("ollim-end"));
-  try{window.dispatchEvent(new Event("resize"));}catch(e){}
-})();
-</script>
 </body>
 </html>

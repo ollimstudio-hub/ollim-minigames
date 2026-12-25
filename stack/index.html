@@ -65,6 +65,7 @@ textarea{width:100%;height:92px;margin-top:8px;padding:8px;font:14px/1.5 var(--b
 </head>
 <body>
 <main class="app">
+<a class="ollim-link ollim-top" href="https://joongae.com" target="_blank" rel="noopener">만든 곳 올림 스튜디오 · 중개사 앱 중개플러스 ▸</a>
   <header>
     <h1>이삿짐 쌓기</h1>
     <p class="record"><span id="bestTop">최고 0층</span><br><span id="playsTop">1번째 판</span></p>
@@ -88,7 +89,7 @@ textarea{width:100%;height:92px;margin-top:8px;padding:8px;font:14px/1.5 var(--b
       <p id="meta"></p>
     </div>
     <textarea id="shareText" readonly hidden aria-label="결과 공유 글"></textarea>
-  </section>
+  <a class="ollim-link ollim-end" href="https://joongae.com" target="_blank" rel="noopener">만든 곳 올림 스튜디오 · 중개사 앱 중개플러스 ▸</a></section>
 </main>
 <script>
 "use strict";
@@ -597,16 +598,5 @@ requestAnimationFrame(function (now) { last = now; frame(now); });
 .ollim-top{background:#12203A;color:#FFC928;min-height:28px}
 .ollim-end{margin:10px auto 0;color:#5C6679;text-decoration:underline;min-height:44px;padding:10px 8px}
 .ollim-link:focus-visible{outline:3px solid #FFC928;outline-offset:-3px}</style>
-<script>
-(function(){
-  var U="https://joongae.com", T="만든 곳 올림 스튜디오 · 중개사 앱 중개플러스 ▸";
-  function mk(c){var a=document.createElement("a");a.className="ollim-link "+c;a.href=U;a.target="_blank";a.rel="noopener";a.textContent=T;return a;}
-  var host=document.querySelector(".app,#app")||document.body;
-  host.insertBefore(mk("ollim-top"),host.firstChild);
-  var r=document.querySelector("#result .card")||document.querySelector("#result")||document.querySelector("#s-end");
-  if(r) r.appendChild(mk("ollim-end"));
-  try{window.dispatchEvent(new Event("resize"));}catch(e){}
-})();
-</script>
 </body>
 </html>

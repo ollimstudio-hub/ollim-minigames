@@ -102,6 +102,7 @@ main{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
 </head>
 <body>
 <div class="app">
+<a class="ollim-link ollim-top" href="https://joongae.com" target="_blank" rel="noopener">만든 곳 올림 스튜디오 · 중개사 앱 중개플러스 ▸</a>
   <header>
     <div class="top">
       <h1>초인종 리듬</h1>
@@ -154,7 +155,7 @@ main{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
         <button type="button" class="btn" id="share">결과 복사</button>
         <div id="shareText" hidden></div>
       </div>
-    </div>
+    <a class="ollim-link ollim-end" href="https://joongae.com" target="_blank" rel="noopener">만든 곳 올림 스튜디오 · 중개사 앱 중개플러스 ▸</a></div>
   </main>
 </div>
 <script>
@@ -520,16 +521,5 @@ drawHud();
 .ollim-top{background:#12203A;color:#FFC928;min-height:28px}
 .ollim-end{margin:10px auto 0;color:#5C6679;text-decoration:underline;min-height:44px;padding:10px 8px}
 .ollim-link:focus-visible{outline:3px solid #FFC928;outline-offset:-3px}</style>
-<script>
-(function(){
-  var U="https://joongae.com", T="만든 곳 올림 스튜디오 · 중개사 앱 중개플러스 ▸";
-  function mk(c){var a=document.createElement("a");a.className="ollim-link "+c;a.href=U;a.target="_blank";a.rel="noopener";a.textContent=T;return a;}
-  var host=document.querySelector(".app,#app")||document.body;
-  host.insertBefore(mk("ollim-top"),host.firstChild);
-  var r=document.querySelector("#result .card")||document.querySelector("#result")||document.querySelector("#s-end");
-  if(r) r.appendChild(mk("ollim-end"));
-  try{window.dispatchEvent(new Event("resize"));}catch(e){}
-})();
-</script>
 </body>
 </html>

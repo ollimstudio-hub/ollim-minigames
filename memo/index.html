@@ -78,6 +78,7 @@ button:focus-visible,textarea:focus-visible{outline:4px solid #1D6FD8;outline-of
 </head>
 <body>
 <main class="app">
+<a class="ollim-link ollim-top" href="https://joongae.com" target="_blank" rel="noopener">만든 곳 올림 스튜디오 · 중개사 앱 중개플러스 ▸</a>
   <header>
     <h1>같은 집 찾기</h1>
     <div class="best" id="best">최고 0라운드</div>
@@ -101,7 +102,7 @@ button:focus-visible,textarea:focus-visible{outline:4px solid #1D6FD8;outline-of
     <button class="share" id="share" type="button" hidden>결과 복사</button>
     <textarea id="shareText" readonly hidden aria-label="결과 공유 글"></textarea>
   </section>
-</main>
+<a class="ollim-link ollim-end" href="https://joongae.com" target="_blank" rel="noopener">만든 곳 올림 스튜디오 · 중개사 앱 중개플러스 ▸</a></main>
 <script>
 "use strict";
 // 집 그림 8종
@@ -426,16 +427,5 @@ requestAnimationFrame(loop);
 .ollim-top{background:#12203A;color:#FFC928;min-height:28px}
 .ollim-end{margin:10px auto 0;color:#5C6679;text-decoration:underline;min-height:44px;padding:10px 8px}
 .ollim-link:focus-visible{outline:3px solid #FFC928;outline-offset:-3px}</style>
-<script>
-(function(){
-  var U="https://joongae.com", T="만든 곳 올림 스튜디오 · 중개사 앱 중개플러스 ▸";
-  function mk(c){var a=document.createElement("a");a.className="ollim-link "+c;a.href=U;a.target="_blank";a.rel="noopener";a.textContent=T;return a;}
-  var host=document.querySelector(".app,#app")||document.body;
-  host.insertBefore(mk("ollim-top"),host.firstChild);
-  var r=document.querySelector("#result .card")||document.querySelector("#result")||document.querySelector("#s-end");
-  if(r) r.appendChild(mk("ollim-end"));
-  try{window.dispatchEvent(new Event("resize"));}catch(e){}
-})();
-</script>
 </body>
 </html>

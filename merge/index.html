@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>집 합치기</title>
+<meta name="claude:search" content="같은 집끼리 밀어 합쳐 텐트를 펜트하우스까지 올리는 4x4 한국어 퍼즐 게임. 스와이프나 방향키로 밀고, 남은 시간이 다 되거나 칸이 막히면 끝난다. 2048과 비슷하며 노란 부동산 간판 모양에 집 도감 10칸이 있다.">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--sign:#FFC928;--sign-deep:#F2A900;--ink:#12203A;--paper:#F5F6F8;--mute:#5C6679;--line:#D8DCE4;--good:#12805C;--bad:#C8372D;color-scheme:light;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{background:var(--ink);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;overflow-x:hidden;}
+body{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}
+.big{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;}
+.num{font-variant-numeric:tabular-nums;}
+.app{max-width:460px;min-height:100vh;min-height:100dvh;margin:0 auto;background:var(--paper);display:flex;flex-direction:column;align-items:center;padding-bottom:12px;}
+header{width:100%;background:var(--sign);border-bottom:5px solid var(--sign-deep);padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+h1{font-size:30px;line-height:1.2;white-space:nowrap;}
+.scores{display:flex;gap:6px;}
+.box{background:var(--ink);color:#fff;border-radius:8px;padding:3px 8px;text-align:center;min-width:72px;}
+.box small{display:block;font-size:13px;color:#C9D0DF;}
+.box b{font-size:21px;}
+.col{width:min(100% - 24px, max(288px, 100vh - 296px));width:min(100% - 24px, max(288px, 100dvh - 296px));}
+.dexhead{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin:8px 0 3px;}
+.dex{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;}
+.dex div{aspect-ratio:1;border-radius:5px;background:var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.dex svg{width:100%;filter:grayscale(1) brightness(0);opacity:.2;}
+.dex div.on{background:var(--c);}
+.dex div.on svg{filter:none;opacity:1;}
+.timer{display:flex;align-items:center;gap:8px;margin:9px 0;font-size:13px;font-weight:700;}
+.bar{flex:1;height:14px;background:var(--line);border-radius:7px;overflow:hidden;}
+.bar i{display:block;height:100%;width:100%;background:var(--ink);transform-origin:left;}
+#sec{min-width:44px;text-align:right;font-size:16px;}
+.timer.low{color:var(--bad);}
+.timer.low .bar i{background:var(--bad);}
+.wrap{position:relative;}
+.board{position:relative;width:100%;aspect-ratio:1;background:var(--ink);border-radius:14px;padding:5px;touch-action:none;cursor:grab;}
+.board.low{box-shadow:0 0 0 4px var(--bad);}
+.inner{position:relative;width:100%;height:100%;}
+.cell,.tile{position:absolute;left:0;top:0;width:25%;height:25%;padding:3px;}
+.cell::after{content:"";display:block;width:100%;height:100%;border-radius:9px;background:#24345A;}
+.tile{transition:transform .1s ease-out;z-index:2;}
+.tile.gone{z-index:1;}
+.face{width:100%;height:100%;border-radius:9px;background:var(--c);color:var(--t);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;}
+.face svg{width:80%;height:62%;}
+.face span{font-size:13px;font-weight:900;white-space:nowrap;line-height:1.3;letter-spacing:-.5px;}
+.tile.pop .face{animation:pop .2s ease-out;}
+.tile.born .face{animation:born .16s ease-out;}
+.tile.near .face{box-shadow:0 0 0 4px var(--bad) inset;animation:shake .35s linear 2;}
+@keyframes pop{40%{transform:scale(1.18);filter:brightness(1.25);}}
+@keyframes born{from{transform:scale(.3);}}
+@keyframes shake{25%{transform:translateX(-4px);}75%{transform:translateX(4px);}}
+.flash{position:absolute;left:0;right:0;top:34%;text-align:center;pointer-events:none;z-index:5;font-size:40px;color:var(--sign);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;opacity:0;}
+.flash.go{animation:flash .7s ease-out;}
+@keyframes flash{0%{opacity:0;transform:scale(.6);}20%{opacity:1;transform:scale(1.1);}70%{opacity:1;}100%{opacity:0;transform:translateY(-24px);}}
+.under{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;font-size:13px;color:var(--mute);}
+button{font-family:inherit;cursor:pointer;color:var(--ink);border:0;}
+button:focus-visible,textarea:focus-visible{outline:3px solid #1E6FD9;outline-offset:3px;}
+.small{min-height:48px;padding:0 16px;background:#fff;border:2px solid var(--ink);border-radius:10px;font-size:14px;font-weight:700;white-space:nowrap;}
+.small:active{background:var(--sign);}
+.overlay{position:fixed;inset:0;background:rgba(18,32,58,.82);display:flex;padding:12px;z-index:10;overflow-y:auto;}
+.overlay[hidden]{display:none;}
+.card{margin:auto;width:100%;max-width:380px;background:#fff;border-radius:16px;border-top:10px solid var(--sign);padding:14px 16px 16px;text-align:center;}
+.why{font-size:13px;color:var(--mute);}
+#head{font-size:34px;line-height:1.25;color:var(--bad);word-break:keep-all;}
+#head.win{color:var(--good);}
+.pics{display:flex;justify-content:center;gap:12px;margin:8px 0;}
+.pics .face{width:92px;height:92px;}
+#final{font-size:52px;line-height:1.15;}
+#diff{font-size:24px;line-height:1.35;background:var(--sign);border-radius:8px;padding:4px;margin:4px 0 6px;}
+.again{display:block;width:100%;min-height:68px;margin:10px 0 14px;background:var(--sign);border-radius:14px;box-shadow:0 5px 0 var(--ink);font-size:32px;font-family:"Black Han Sans","Noto Sans KR",sans-serif;}
+.again:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink);}
+.again:disabled{opacity:.6;}
+textarea{width:100%;height:92px;margin-top:8px;padding:8px;border:2px solid var(--line);border-radius:8px;font:13px/1.5 "Noto Sans KR",sans-serif;resize:none;user-select:text;-webkit-user-select:text;}
+.party{position:fixed;inset:0;pointer-events:none;z-index:20;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.party .banner{background:var(--sign);border:6px solid var(--ink);border-radius:16px;padding:16px 24px;text-align:center;font-size:40px;animation:born .35s ease-out;}
+.party .banner svg{display:block;width:180px;height:135px;margin:0 auto;}
+.party i{position:absolute;top:-20px;width:10px;height:16px;animation:fall 1.6s linear forwards;}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg);}}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;}
+  .flash.go{animation:fade .7s linear!important;}
+  @keyframes fade{0%,70%{opacity:1;}100%{opacity:0;}}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1 class="big">집 합치기</h1>
+    <div class="scores">
+      <div class="box"><small>점수</small><b id="score" class="big num">0</b></div>
+      <div class="box"><small>최고</small><b id="best" class="big num">0</b></div>
+    </div>
+  </header>
+
+  <div class="col">
+    <div class="dexhead"><span>집 도감 <b id="dexcount" class="num"></b></span><span id="goal"></span></div>
+    <div class="dex" id="dex"></div>
+    <div class="timer" id="timer"><span>남은 시간</span><div class="bar"><i id="fill"></i></div><span id="sec" class="num"></span></div>
+    <div class="wrap">
+      <div class="board" id="board" tabindex="0" aria-label="게임판. 방향키로 밀기"><div class="inner" id="inner"></div></div>
+      <div class="flash big" id="flash" aria-live="polite"></div>
+    </div>
+    <div class="under">
+      <span>밀어서 같은 집 합치기<br><b id="runs" class="num"></b></span>
+      <button class="small" id="restart" type="button">새로 시작</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="result" hidden>
+  <div class="card" role="dialog" aria-labelledby="head">
+    <div class="why" id="why"></div>
+    <h2 class="big" id="head"></h2>
+    <div class="pics" id="pics"></div>
+    <div class="big num" id="final"></div>
+    <div class="big num" id="diff"></div>
+    <div class="why num" id="meta"></div>
+    <button class="again" id="again" type="button">한 판 더</button>
+    <button class="small" id="share" type="button">결과 복사</button>
+    <textarea id="sharetext" readonly hidden aria-label="결과 글"></textarea>
+  </div>
+</div>
+
+<script>
+var NAMES = ['텐트','컨테이너','고시원','원룸','빌라','아파트','타운하우스','주상복합','타워','펜트하우스'];
+// [칸 색, 글자 색]
+var COLORS = [
+  ['#E4F0D8','#12203A'], ['#BFE3EA','#12203A'], ['#D8DCE4','#12203A'], ['#FFE08A','#12203A'], ['#FFB86B','#12203A'],
+  ['#8FD0A8','#12203A'], ['#12805C','#FFFFFF'], ['#C8372D','#FFFFFF'], ['#1D5FA8','#FFFFFF'], ['#FFC928','#12203A']
+];
+var TOP = NAMES.length - 1;
+var START_TIME = 15, MAX_TIME = 20;
+
+// 창문 여러 개를 격자로 그린다
+function windows(x, y, cols, rows, gx, gy, w, h, color) {
+  var out = '';
+  for (var r = 0; r < rows; r++) {
+    for (var c = 0; c < cols; c++) {
+      out += '<rect x="' + (x + c * gx) + '" y="' + (y + r * gy) + '" width="' + w + '" height="' + h + '" fill="' + color + '"/>';
+    }
+  }
+  return out;
+}
+
+var ART = [
+  // 텐트
+  '<path d="M4 33L24 6l20 27z" fill="#12805C"/><path d="M24 14l-9 19h18z" fill="#12203A"/><path d="M20 3l8 6M28 3l-8 6" stroke="#12203A" stroke-width="2"/>',
+  // 컨테이너
+  '<rect x="3" y="12" width="42" height="21" fill="#1D5FA8"/><path d="M9 12v21M15 12v21M21 12v21" stroke="#fff" stroke-width="1.5"/><rect x="28" y="18" width="12" height="15" fill="#FFC928"/>',
+  // 고시원
+  '<rect x="8" y="4" width="32" height="29" fill="#5C6679"/>' + windows(11, 7, 5, 4, 6, 6, 3, 3, '#FFE08A') + '<rect x="21" y="29" width="6" height="4" fill="#12203A"/>',
+  // 원룸
+  '<path d="M7 15L24 4l17 11z" fill="#C8372D"/><rect x="11" y="15" width="26" height="18" fill="#fff"/><rect x="15" y="19" width="9" height="8" fill="#1D5FA8"/><rect x="28" y="21" width="6" height="12" fill="#12203A"/>',
+  // 빌라
+  '<rect x="9" y="7" width="30" height="26" fill="#A94F32"/><rect x="7" y="4" width="34" height="4" fill="#12203A"/>' + windows(13, 11, 3, 3, 8, 7, 6, 4, '#fff') + '<rect x="21" y="27" width="6" height="6" fill="#12203A"/>',
+  // 아파트
+  '<rect x="6" y="6" width="16" height="27" fill="#fff"/><rect x="26" y="2" width="16" height="31" fill="#fff"/>' + windows(9, 9, 2, 5, 6, 5, 4, 3, '#1D5FA8') + windows(29, 6, 2, 6, 6, 4.5, 4, 3, '#1D5FA8'),
+  // 타운하우스
+  '<path d="M2 16l8-9 8 9zM16 16l8-9 8 9zM30 16l8-9 8 9z" fill="#FFC928"/><path d="M4 16h12v17H4zM18 16h12v17H18zM32 16h12v17H32z" fill="#fff"/>' + windows(7, 19, 3, 1, 14, 0, 6, 5, '#12203A') + windows(8, 27, 3, 1, 14, 0, 4, 6, '#A94F32'),
+  // 주상복합
+  '<rect x="4" y="24" width="40" height="9" fill="#FFC928"/><rect x="9" y="3" width="13" height="21" fill="#fff"/><rect x="26" y="8" width="13" height="16" fill="#fff"/>' + windows(12, 6, 2, 4, 4.5, 4.5, 3, 3, '#12203A') + windows(29, 11, 2, 3, 4.5, 4.5, 3, 3, '#12203A') + windows(7, 27, 5, 1, 7.5, 0, 5, 6, '#12203A'),
+  // 타워
+  '<path d="M24 0v6" stroke="#FFC928" stroke-width="2"/><path d="M18 33V11l6-6 6 6v22z" fill="#fff"/><path d="M9 33V19h9v14zM30 33V15h9v18z" fill="#BFE3EA"/>' + windows(20.5, 13, 2, 5, 4.5, 4, 2.5, 2.5, '#1D5FA8'),
+  // 펜트하우스
+  '<rect x="13" y="22" width="22" height="11" fill="#12203A"/><rect x="6" y="18" width="36" height="4" fill="#12203A"/><rect x="11" y="9" width="26" height="9" fill="#fff" stroke="#12203A" stroke-width="2"/>' + windows(14, 11, 3, 1, 7.5, 0, 5, 7, '#1D5FA8') + '<path d="M16 8l1-7 4 3 3-4 3 4 4-3 1 7z" fill="#C8372D"/>' + windows(17, 25, 3, 1, 5.5, 0, 3, 8, '#FFC928')
+];
+
+function svg(lv) {
+  return '<svg viewBox="0 0 48 36" aria-hidden="true">' + ART[lv] + '</svg>';
+}
+function faceHTML(lv) {
+  return '<div class="face" style="--c:' + COLORS[lv][0] + ';--t:' + COLORS[lv][1] + '">' + svg(lv) + '<span>' + NAMES[lv] + '</span></div>';
+}
+function $(id) { return document.getElementById(id); }
+function fmt(n) { return n.toLocaleString('ko-KR'); }
+function load(key, fallback) {
+  try {
+    var v = JSON.parse(localStorage.getItem(key));
+    return v === null ? fallback : v;
+  } catch (e) { return fallback; }
+}
+function save(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+}
+
+var best = Number(load('jip-best', 0)) || 0;
+var runs = Number(load('jip-runs', 0)) || 0;
+var dex = load('jip-dex', []);
+if (!Array.isArray(dex)) dex = [];
+var game, endTimer, partyTimer;
+
+function renderDex() {
+  var html = '', count = 0, next = -1;
+  for (var i = 0; i <= TOP; i++) {
+    if (dex[i]) count++;
+    else if (next < 0) next = i;
+    html += '<div class="' + (dex[i] ? 'on' : '') + '" style="--c:' + COLORS[i][0] + '" role="img" aria-label="' + (dex[i] ? NAMES[i] : '미등록') + '">' + svg(i) + '</div>';
+  }
+  $('dex').innerHTML = html;
+  $('dexcount').textContent = count + '/10';
+  $('goal').textContent = next < 0 ? '도감 완성' : '다음 ' + NAMES[next];
+}
+
+// 처음 올린 집이면 도감에 켠다
+function discover(lv) {
+  if (dex[lv]) return false;
+  dex[lv] = true;
+  save('jip-dex', dex);
+  renderDex();
+  return true;
+}
+
+function flash(text) {
+  var el = $('flash');
+  el.textContent = text;
+  el.classList.remove('go');
+  void el.offsetWidth;
+  el.classList.add('go');
+}
+
+function place(tile, r, c) {
+  tile.r = r;
+  tile.c = c;
+  tile.el.style.transform = 'translate(' + c * 100 + '%,' + r * 100 + '%)';
+}
+function addTile(r, c, lv) {
+  var el = document.createElement('div');
+  el.className = 'tile born';
+  el.innerHTML = faceHTML(lv);
+  var tile = { lv: lv, el: el };
+  place(tile, r, c);
+  game.grid[r][c] = tile;
+  $('inner').appendChild(el);
+}
+function redraw(tile, effect) {
+  tile.el.innerHTML = faceHTML(tile.lv);
+  tile.el.classList.remove('born', 'pop');
+  void tile.el.offsetWidth;
+  tile.el.classList.add(effect);
+}
+
+// 최고 단계가 오르면 새로 나오는 집도 따라 오른다
+function baseLevel() { return Math.max(0, game.max - 4); }
+
+function spawn() {
+  var empty = [];
+  for (var r = 0; r < 4; r++) {
+    for (var c = 0; c < 4; c++) if (!game.grid[r][c]) empty.push([r, c]);
+  }
+  if (!empty.length) return;
+  var spot = empty[Math.floor(Math.random() * empty.length)];
+  addTile(spot[0], spot[1], baseLevel() + (Math.random() < 0.1 ? 1 : 0));
+}
+
+function newGame() {
+  clearTimeout(endTimer);
+  clearTimeout(partyTimer);
+  var old = document.querySelector('.party');
+  if (old) old.remove();
+  game = {
+    grid: [[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],
+    score: 0, max: 0, time: START_TIME, elapsed: 0, streak: 0, pause: 0,
+    started: false, over: false, prevBest: best
+  };
+  var inner = $('inner');
+  inner.innerHTML = '';
+  for (var i = 0; i < 16; i++) {
+    var cell = document.createElement('div');
+    cell.className = 'cell';
+    cell.style.transform = 'translate(' + (i % 4) * 100 + '%,' + Math.floor(i / 4) * 100 + '%)';
+    inner.appendChild(cell);
+  }
+  addTile(2, 0, 0);
+  addTile(2, 3, 0);
+  discover(0);
+  $('result').hidden = true;
+  $('flash').classList.remove('go');
+  updateHUD();
+  updateTimer();
+}
+
+function updateHUD() {
+  $('score').textContent = fmt(game.score);
+  $('best').textContent = fmt(best);
+  $('runs').textContent = game.started ? runs + '번째 판' : '밀면 시간 시작';
+}
+function updateTimer() {
+  var low = game.started && game.time < 5;
+  $('fill').style.transform = 'scaleX(' + Math.max(0, game.time / MAX_TIME) + ')';
+  $('sec').textContent = Math.max(0, game.time).toFixed(1);
+  $('timer').classList.toggle('low', low);
+  $('board').classList.toggle('low', low && !game.over);
+}
+
+// 방향에 따른 한 줄의 좌표. 0번이 밀리는 쪽 끝
+function lineCells(dir, i) {
+  var cells = [];
+  for (var k = 0; k < 4; k++) {
+    if (dir === 'left') cells.push([i, k]);
+    if (dir === 'right') cells.push([i, 3 - k]);
+    if (dir === 'up') cells.push([k, i]);
+    if (dir === 'down') cells.push([3 - k, i]);
+  }
+  return cells;
+}
+
+function move(dir) {
+  if (game.over) return;
+  var moved = false, merged = [];
+  for (var i = 0; i < 4; i++) {
+    var cells = lineCells(dir, i);
+    var tiles = [];
+    cells.forEach(function (p) {
+      var t = game.grid[p[0]][p[1]];
+      if (t) tiles.push(t);
+      game.grid[p[0]][p[1]] = null;
+    });
+    var slot = 0;
+    for (var k = 0; k < tiles.length; k++) {
+      var keep = tiles[k], next = tiles[k + 1];
+      var r = cells[slot][0], c = cells[slot][1];
+      if (keep.r !== r || keep.c !== c) moved = true;
+      place(keep, r, c);
+      game.grid[r][c] = keep;
+      if (next && next.lv === keep.lv && keep.lv < TOP) {
+        next.el.classList.add('gone');
+        place(next, r, c);
+        removeLater(next.el);
+        keep.lv++;
+        merged.push(keep);
+        moved = true;
+        k++;
+      }
+      slot++;
+    }
+  }
+  if (!moved) return;
+
+  if (!game.started) {
+    game.started = true;
+    runs++;
+    save('jip-runs', runs);
+  }
+  score(merged);
+  spawn();
+  updateHUD();
+  updateTimer();
+  if (!canMove()) finish('칸이 꽉 찼어요');
+}
+
+function removeLater(el) {
+  setTimeout(function () { el.remove(); }, 110);
+}
+
+function score(merged) {
+  if (!merged.length) {
+    game.streak = 0;
+    return;
+  }
+  game.streak++;
+  var gain = 0, top = 0;
+  merged.forEach(function (t) {
+    gain += Math.pow(2, t.lv + 1);
+    top = Math.max(top, t.lv);
+    redraw(t, 'pop');
+  });
+  var message = '';
+  if (merged.length > 1) {
+    gain *= merged.length;
+    message = 'x' + merged.length + ' 콤보';
+  }
+  if (game.streak >= 3) {
+    gain += game.streak * 5;
+    if (!message) message = game.streak + '연속';
+  }
+  game.score += gain;
+  if (game.score > best) {
+    if (game.prevBest > 0 && best === game.prevBest) message = '신기록!';
+    best = game.score;
+    save('jip-best', best);
+  }
+  game.time += merged.length * 0.45 + (merged.length - 1) * 0.3;
+
+  if (top > game.max) {
+    var oldBase = baseLevel();
+    game.max = top;
+    game.time += 1.5;
+    if (discover(top)) message = NAMES[top] + ' 등록!';
+    if (baseLevel() > oldBase) {
+      redevelop();
+      message = '재개발!';
+    }
+    if (top === TOP) celebrate();
+  }
+  game.time = Math.min(MAX_TIME, game.time);
+  if (message) flash(message);
+}
+
+// 새로 나오는 집보다 낮은 집은 한 단계 올려 준다
+function redevelop() {
+  var base = baseLevel();
+  game.grid.forEach(function (row) {
+    row.forEach(function (t) {
+      if (t && t.lv < base) {
+        t.lv = base;
+        redraw(t, 'pop');
+      }
+    });
+  });
+}
+
+function canMove() {
+  for (var r = 0; r < 4; r++) {
+    for (var c = 0; c < 4; c++) {
+      var t = game.grid[r][c];
+      if (!t) return true;
+      if (t.lv === TOP) continue;
+      if (c < 3 && game.grid[r][c + 1] && game.grid[r][c + 1].lv === t.lv) return true;
+      if (r < 3 && game.grid[r + 1][c] && game.grid[r + 1][c].lv === t.lv) return true;
+    }
+  }
+  return false;
+}
+
+// 한 번만 밀었으면 최고 단계 두 채가 합쳐졌는지
+function oneSwipeAway() {
+  return ['left', 'up'].some(function (dir) {
+    for (var i = 0; i < 4; i++) {
+      var line = lineCells(dir, i)
+        .map(function (p) { return game.grid[p[0]][p[1]]; })
+        .filter(Boolean);
+      for (var k = 0; k + 1 < line.length; k++) {
+        if (line[k].lv === game.max && line[k + 1].lv === game.max) return true;
+      }
+    }
+    return false;
+  });
+}
+
+function celebrate() {
+  game.pause = 1.8;
+  var party = document.createElement('div');
+  party.className = 'party';
+  party.innerHTML = '<div class="banner big">' + svg(TOP) + '펜트하우스!</div>';
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var colors = ['#FFC928', '#C8372D', '#12805C', '#1D5FA8'];
+    for (var i = 0; i < 50; i++) {
+      var bit = document.createElement('i');
+      bit.style.left = Math.random() * 100 + '%';
+      bit.style.background = colors[i % 4];
+      bit.style.animationDelay = Math.random() * 0.5 + 's';
+      party.appendChild(bit);
+    }
+  }
+  document.body.appendChild(party);
+  partyTimer = setTimeout(function () { party.remove(); }, 2200);
+}
+
+function finish(why) {
+  game.over = true;
+  updateTimer();
+
+  var pair = [];
+  game.grid.forEach(function (row) {
+    row.forEach(function (t) { if (t && t.lv === game.max) pair.push(t); });
+  });
+  var close = game.max < TOP && pair.length >= 2;
+  var head, pics, win = false;
+  if (game.max === TOP) {
+    head = '펜트하우스 입성!';
+    pics = faceHTML(TOP);
+    win = true;
+  } else if (close) {
+    head = oneSwipeAway() ? '한 번만 밀면 ' + NAMES[game.max + 1] + '!' : NAMES[game.max + 1] + ' 코앞!';
+    pics = faceHTML(game.max) + faceHTML(game.max);
+    pair.slice(0, 2).forEach(function (t) { t.el.classList.add('near'); });
+  } else {
+    head = NAMES[game.max] + '까지 올렸어요';
+    pics = faceHTML(game.max);
+  }
+
+  var diff;
+  if (game.score > game.prevBest) {
+    diff = game.prevBest ? '신기록! +' + fmt(game.score - game.prevBest) + '점' : '첫 기록!';
+  } else if (game.score === game.prevBest) {
+    diff = '최고와 동점! 딱 1점만 더';
+  } else {
+    diff = '최고까지 ' + fmt(game.prevBest - game.score) + '점!';
+  }
+
+  $('why').textContent = why;
+  $('head').textContent = head;
+  $('head').classList.toggle('win', win);
+  $('pics').innerHTML = pics;
+  $('final').textContent = fmt(game.score) + '점';
+  $('diff').textContent = diff;
+  $('meta').textContent = runs + '번째 판 · 가장 높은 집 ' + NAMES[game.max];
+  $('share').textContent = '결과 복사';
+  $('sharetext').hidden = true;
+  $('sharetext').value = '집 합치기 ' + NAMES[game.max] + '까지 · ' + fmt(game.score) + '점\n' +
+    (close ? NAMES[game.max + 1] + ' 코앞에서 끝\n' : '') +
+    '최고 ' + fmt(best) + '점 · ' + runs + '번째 판' +
+    (location.protocol.indexOf('http') === 0 ? '\n' + location.href : '');
+
+  // 마지막 판을 잠깐 보여 준 뒤 결과를 띄운다
+  endTimer = setTimeout(function () {
+    $('again').disabled = true;
+    $('result').hidden = false;
+    endTimer = setTimeout(function () {
+      $('again').disabled = false;
+      $('again').focus({ preventScroll: true });
+    }, 350);
+  }, 800);
+}
+
+var last = 0;
+function tick(now) {
+  var dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  if (game.started && !game.over) {
+    if (game.pause > 0) {
+      game.pause -= dt;
+    } else {
+      game.elapsed += dt;
+      game.time -= dt * (1 + game.elapsed / 25); // 갈수록 빨리 줄어든다
+      if (game.time <= 0) {
+        game.time = 0;
+        finish('시간 끝');
+      }
+      updateTimer();
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+var KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
+document.addEventListener('keydown', function (e) {
+  if (!KEYS[e.key] || !$('result').hidden) return;
+  e.preventDefault();
+  move(KEYS[e.key]);
+});
+
+var startPoint = null;
+function swipeStart(x, y) { startPoint = { x: x, y: y }; }
+function swipeEnd(x, y) {
+  if (!startPoint) return;
+  var dx = x - startPoint.x, dy = y - startPoint.y;
+  startPoint = null;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
+  if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 'right' : 'left');
+  else move(dy > 0 ? 'down' : 'up');
+}
+var board = $('board');
+board.addEventListener('touchstart', function (e) {
+  swipeStart(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+}, { passive: true });
+board.addEventListener('touchend', function (e) {
+  e.preventDefault();
+  swipeEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+});
+board.addEventListener('touchcancel', function () { startPoint = null; });
+board.addEventListener('mousedown', function (e) {
+  e.preventDefault();
+  swipeStart(e.clientX, e.clientY);
+});
+window.addEventListener('mouseup', function (e) { swipeEnd(e.clientX, e.clientY); });
+
+$('restart').addEventListener('click', function () {
+  newGame();
+  this.blur();
+});
+$('again').addEventListener('click', newGame);
+$('share').addEventListener('click', function () {
+  var button = this, box = $('sharetext');
+  function showText() {
+    box.hidden = false;
+    box.focus();
+    box.select();
+    button.textContent = '글을 길게 눌러 복사';
+  }
+  try {
+    navigator.clipboard.writeText(box.value).then(function () {
+      button.textContent = '복사했어요';
+    }, showText);
+  } catch (e) {
+    showText();
+  }
+});
+
+renderDex();
+newGame();
+requestAnimationFrame(function (now) {
+  last = now;
+  requestAnimationFrame(tick);
+});
+</script>
+</body>
+</html>
